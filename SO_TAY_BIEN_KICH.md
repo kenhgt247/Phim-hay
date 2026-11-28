@@ -70,7 +70,7 @@ Quy tắc:
 - `van_phong`: văn phòng trung tâm du học buổi sáng: bàn làm việc bên trái (Hiền ngồi ở vị trí 23), cửa kính bên phải (người lạ đi vào từ 112 tới 74)
 - `benh_vien`: Hành lang và phòng bệnh viện Việt Nam, một giường bệnh bên trái, ánh đèn trắng lạnh, cửa sổ ban đêm.
 - `bo_ke`: Bờ kè sông ban đêm, cây cầu xa xa, ánh đèn phản chiếu mặt nước, không khí căng thẳng.
-- `bo_ke_ngang`: Vẽ lại cùng một bờ kè sông ban đêm theo đúng phong cách, nét vẽ, màu sắc và không khí của ảnh mẫu, nhưng đổi góc nhìn sa
+- `bo_ke_ngang`: Bờ kè sông ban đêm, nhìn NGANG thẳng từ phía trước như sân khấu: con đường bê tông lát dọc bờ sông chạy NGANG suốt từ mép trái sang mép phải khung hình, chiếm khoảng một phần ba dưới cùng bức tranh, mặt đường phẳng, rộng, không có gì chắn. Ngay phía sau con đường là lan can sắt cũ hoen gỉ chạy ngang song song với mép dưới khung hình; sau lan can là mặt sông tối có ánh đèn vàng phản chiếu lấp lánh, cây cầu xa xa và thành phố ở đường chân trời, trời nhiều mây. Một cột đèn đường ánh vàng đứng sau lan can ở bên trái, biển xanh "ĐƯỜNG BỜ KÈ" trên cột, biển đỏ trắng "KHU VỰC NGUY HIỂM CẤM LẠI GẦN" treo trên lan can. Vài bụi cỏ dại sát chân lan can. Không có người, không có xe. Con đường KHÔNG chạy vào chiều sâu, không có điểm tụ phối cảnh ở giữa.
 - `cong_an`: Phòng làm việc của công an phường Việt Nam, bàn làm việc, ghế, tủ hồ sơ, lá cờ đỏ trên tường, cửa kính.
 - `kho_hang`: Kho hàng ven sông ban đêm, ghế bành da kiểu đại ca ở giữa, thùng hàng chất cao, đèn vàng treo, cửa cuốn mở ra phía sông.
 - `ky_tuc_xa`: Ký túc xá công nhân ở Đài Loan ban đêm, giường tầng sắt, đèn vàng, quần áo treo, chật chội nhưng ấm cúng.
