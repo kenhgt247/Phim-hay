@@ -56,9 +56,22 @@ NHAN_VAT = {
 #           tien_canh = vùng đồ vật đứng TRƯỚC nhân vật (vd. cái bàn), toạ độ 0-1
 BOI_CANH = {
     "pho_dem":    {"anh": "bg_pho_dem.png",
-                   "chan": [(0, 0.80, 1.0), (0.3, 0.778, 1.0), (0.5, 0.748, 0.9), (0.7, 0.715, 0.75), (0.9, 0.685, 0.6), (1.0, 0.67, 0.55)], "cao_nv": 0.30, "khung": 0.56, "mau": (0.80, 0.74, 0.66), "am_nen": "pho_dem"},
+                   # vỉa hè: chân người nằm sau hàng cây/cột điện (gốc cây ở mép vỉa hè)
+                   "chan": [(0, 0.765, 1.0), (0.3, 0.748, 0.97), (0.5, 0.718, 0.88), (0.7, 0.688, 0.74), (0.9, 0.662, 0.6), (1.0, 0.652, 0.55)], "cao_nv": 0.30, "khung": 0.56, "mau": (0.80, 0.74, 0.66), "am_nen": "pho_dem",
+                   # thân cây và cột điện đứng TRƯỚC người đi trên vỉa hè
+                   "tien_canh": [
+                       [(0.176, 0.30), (0.193, 0.30), (0.186, 0.50), (0.180, 0.60), (0.177, 0.785), (0.162, 0.785), (0.163, 0.60), (0.170, 0.50)],
+                       [(0.405, 0.0), (0.418, 0.0), (0.418, 0.765), (0.405, 0.765)],
+                       [(0.515, 0.40), (0.532, 0.40), (0.526, 0.50), (0.523, 0.60), (0.522, 0.742), (0.511, 0.742), (0.513, 0.60), (0.516, 0.50)],
+                       [(0.744, 0.17), (0.753, 0.17), (0.753, 0.705), (0.744, 0.705)],
+                       [(0.8205, 0.50), (0.8265, 0.50), (0.826, 0.69), (0.819, 0.69), (0.8195, 0.57)],
+                       [(0.901, 0.52), (0.908, 0.52), (0.909, 0.672), (0.900, 0.672)],
+                       [(0.922, 0.30), (0.929, 0.30), (0.929, 0.668), (0.922, 0.668)]]},
+    # bờ kè nhìn ngang: con đường chạy ngang trước lan can, sông ở phía sau
+    "bo_ke":      {"anh": "nen_bo_ke_ngang.png", "chan": 0.90, "cao_nv": 0.55, "khung": 1.0,
+                   "mau": (0.80, 0.78, 0.82), "am_nen": "pho_dem"},
     "van_phong":  {"anh": "nen_van_phong_trong.png",
-                   "chan": [(0, 0.865, 1.0), (0.33, 0.865, 1.0), (0.6, 0.90, 1.0), (1.0, 0.95, 1.04)], "cao_nv": 0.50, "khung": 1.00, "mau": (1.00, 0.98, 0.95), "am_nen": "van_phong",
+                   "chan": [(0, 0.865, 1.0), (0.66, 0.865, 1.0), (0.78, 0.93, 1.03), (1.0, 0.95, 1.04)], "cao_nv": 0.50, "khung": 1.00, "mau": (1.00, 0.98, 0.95), "am_nen": "van_phong",
                    "tien_canh": [(0.115, 0.775), (0.20, 0.725), (0.40, 0.705), (0.625, 0.69), (0.625, 1.0), (0.115, 1.0)]},
 }
 # Giọng VieNeu cho từng vai (tên giọng có sẵn)
@@ -323,7 +336,10 @@ def dung(ds, kb, tam, preview=False, output=None):
         c["tien_canh"] = None
         if bc.get("tien_canh"):
             mk = Image.new("L", (W, H), 0)
-            ImageDraw.Draw(mk).polygon([(x * W, y * H) for x, y in bc["tien_canh"]], fill=255)
+            ds_vung = bc["tien_canh"]
+            if isinstance(ds_vung[0][0], (int, float)): ds_vung = [ds_vung]   # một vùng hoặc nhiều vùng
+            for vung in ds_vung:
+                ImageDraw.Draw(mk).polygon([(x * W, y * H) for x, y in vung], fill=255)
             tc_ = c["nen_img"].convert("RGBA"); tc_.putalpha(mk.filter(ImageFilter.GaussianBlur(1.5))); c["tien_canh"] = tc_
         cao_nv = bc["cao_nv"] * H
         c["cao_nv"] = cao_nv
