@@ -517,13 +517,23 @@ def dung(ds, kb, tam, preview=False, output=None):
                 cy_f, co = theo_vi_tri(bc["chan"], x); chan_y = cy_f * H; co = round(co * 50) / 50
                 cnv = cao_nv * co; h = hinh_nv(f_, cnv * co_tt, bc["mau"], lat)
                 cx = x * W
-                for r in n["rung"]:
-                    if 0 <= tt - r < 1.4: cx += math.sin((tt - r) * 70) * cao_nv * 0.006
                 if dang_di is None:
                     h = chuyen_dong.tho(h, tt, ten, dang_noi)
                 s = bong(int(cnv * 0.34), int(cnv * 0.045))
                 the_gioi.paste(s, (int(cx - s.width / 2), int(chan_y - s.height / 2)), s)
                 the_gioi.paste(h, (int(cx - h.width / 2), int(chan_y - h.height + nhun)), h)
+                # điện thoại rung: người đứng yên, chỉ hiện vạch rung nhỏ cạnh túi quần (3 đợt rung)
+                for r in n["rung"]:
+                    k_r = tt - r
+                    if 0 <= k_r < 2.4 and (k_r % 0.8) < 0.5:
+                        dr = ImageDraw.Draw(the_gioi, "RGBA"); y_t = chan_y - cnv * 0.50
+                        ben = 1 if lat else -1      # phía túi có tay đút vào
+                        x_t = cx + ben * (cnv * 0.12 + 0.005 * cnv * math.sin(k_r * 90))
+                        goc_a = (-45, 45) if ben > 0 else (135, 225)
+                        for j in range(3):
+                            rr = cnv * (0.03 + 0.022 * j); hop = [x_t - rr, y_t - rr, x_t + rr, y_t + rr]
+                            dr.arc(hop, *goc_a, fill=(20, 20, 20, 210), width=max(3, int(cnv * 0.013)))
+                            dr.arc(hop, *goc_a, fill=(255, 255, 255, 240), width=max(1, int(cnv * 0.0065)))
                 vi_tri[ten] = (cx, chan_y, cnv)
             if c["tien_canh"] is not None: the_gioi.paste(c["tien_canh"], (0, 0), c["tien_canh"])
 
