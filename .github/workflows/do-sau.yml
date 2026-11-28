@@ -1,0 +1,28 @@
+name: Tạo độ sâu ảnh nền
+on:
+  push:
+    branches: [phim-hay-2.0]
+    paths: [cong_cu/do_sau.py, .github/workflows/do-sau.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: do-sau
+  cancel-in-progress: false
+jobs:
+  do_sau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch && pip install transformers pillow numpy
+      - run: python cong_cu/do_sau.py
+      - name: Lưu bản đồ độ sâu
+        run: |
+          git config user.name "kho-hinh-bot"
+          git config user.email "kho-hinh-bot@users.noreply.github.com"
+          git add kho/do_sau
+          git diff --cached --quiet || (git commit -m "Bản đồ độ sâu ảnh nền" && git pull --rebase && git push)
