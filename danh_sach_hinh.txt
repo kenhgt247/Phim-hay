@@ -245,3 +245,6 @@ Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn
 
 ## tam_bang_1_mo | mẫu: tam_bang_1 | loại: đơn
 Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## nen_bo_ke_ngang | mẫu: nen_bo_ke | loại: nền
+Vẽ lại cùng một bờ kè sông ban đêm theo đúng phong cách, nét vẽ, màu sắc và không khí của ảnh mẫu, nhưng đổi góc nhìn sang NHÌN NGANG: con đường bê tông lát dọc bờ kè chạy NGANG suốt từ mép trái sang mép phải khung hình, chiếm khoảng một phần ba dưới cùng của bức tranh, mặt đường phẳng và rộng để người đi bộ ngang qua. Phía sau con đường là lan can sắt cũ chạy ngang, sau lan can là mặt sông tối có ánh đèn phản chiếu, cây cầu xa xa và thành phố ở đường chân trời. Giữ cột đèn đường ánh vàng, biển "ĐƯỜNG BỜ KÈ" và biển "KHU VỰC NGUY HIỂM CẤM LẠI GẦN" gắn trên lan can, vài bụi cỏ dại ở mép đường. Không có người, không có xe, không có vật cản đứng trên mặt đường.
