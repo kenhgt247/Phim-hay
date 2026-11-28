@@ -131,7 +131,10 @@ def tu_the_cua(cf, ten_tt):
 # ---------------- đối thoại: tự xoay 3/4 về phía người đối diện ----------------
 MA_GOC = {"Hiền": "hien", "Kẻ lạ": "kela", "Hắc": "kela"}
 THAY_ANH = {"hien_bang_ngoi_3.png": "hien_ngoi_ghe.png"}   # tư thế cũ lỗi (ngồi trên không) -> bản đã thêm ghế
-TU_THE_THUONG = {"hiền", "lạnh", "thường", "đứng"}            # tư thế đứng mặc định, được phép tự xoay
+TU_THE_THUONG = {"hiền", "lạnh", "thường", "đứng"}
+# hình "đang nghe" của các nhân vật này còn quay thẳng ra máy quay -> tạm dùng dáng nói (đã xoay 3/4) khi nghe,
+# bỏ khỏi danh sách khi Gemini vẽ lại hình nghe đúng góc
+NGHE_TAM_DUNG_NOI = {"me", "minh", "ngoc"}            # tư thế đứng mặc định, được phép tự xoay
 def ma_nv(ten):
     ten = TEN_KHAC.get(ten, ten)
     return MA_GOC.get(ten) or MA_NV.get(ten)
@@ -152,7 +155,7 @@ def xoay_doi_thoai(ten, tu_the, ngam, dang_noi, x, x_ban):
     if ngoi:
         f = f"{ma}_34_ngoi.png"; co = 0.80
     elif tu_the in TU_THE_THUONG or tu_the == cf.get("mac_dinh") or ngam in (f"{ma}_tao.png",):
-        f = f"{ma}_34_noi.png" if dang_noi else f"{ma}_34_nghe.png"; co = 1.0
+        f = f"{ma}_34_noi.png" if (dang_noi or ma in NGHE_TAM_DUNG_NOI) else f"{ma}_34_nghe.png"; co = 1.0
     else: return None
     if not co_anh(f): return None
     return f, x_ban < x, co
@@ -650,7 +653,8 @@ def dung(ds, kb, tam, preview=False, output=None):
                         if t2 == ten: continue
                         x2 = vi_tri_x(n2, tt)
                         if x_ban is None or abs(x2 - x) < abs(x_ban - x): x_ban = x2
-                    dang_noi0 = bool(loi and loi["ai"] == ten and tt < loi["t1"] and not im_lang(loi["noi"]))
+                    # vừa nói xong thì giữ dáng nói thêm một nhịp (miệng ngậm) rồi mới chuyển sang dáng nghe
+                    dang_noi0 = any(l["ai"] == ten and not im_lang(l["noi"]) and l["t0"] <= tt < l["t1"] + 0.9 for l in c["loi"])
                     xd = xoay_doi_thoai(ten, tu_the, ngam, dang_noi0, x, x_ban)
                     if xd:
                         ngam, lat, co_x = xd; f_ = ngam; mo = None
