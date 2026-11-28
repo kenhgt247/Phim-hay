@@ -36,7 +36,7 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(m.frame_di("Hiền",["a","b"],"phải","trái",.3,.27),("b",True))
     def test_walk_pack(self):
         with patch.object(m,"frames",return_value=list("abcdefgh")),patch.object(m,"pack",return_value={"walk":{"direction":"phải"}}):
-            self.assertEqual(len({m.frame_di("Hiền",["x"],"trái","phải",i*.0675+.001,.27)[0] for i in range(8)}),8)
+            self.assertEqual(len({m.frame_di("Hiền",["x"],"trái","phải",i*m.CHU_KY_DI/8+.001,.55)[0] for i in range(8)}),8)
     def test_mouth(self):
         levels=m.muc_mieng(np.r_[np.zeros(8),np.ones(8)*.3,np.ones(8)])
         self.assertEqual(set(levels.tolist()),{0,1,2})

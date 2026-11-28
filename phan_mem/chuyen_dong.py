@@ -34,10 +34,12 @@ def frames(ten, kieu):
         return []
     return fs
 
+CHU_KY_DI = 1.10  # giây cho 2 bước (8 frame) = 2 × NHIP_BUOC, khớp TOC_DO_DI để chân không trượt
+
 def frame_di(ten, cu, huong_cu, huong, t, nhip):
     fs = frames(ten, "walk")
     if len(fs) == 8:
-        i = int(max(0, t) / (2 * nhip) * len(fs)) % len(fs)
+        i = int(max(0, t) / CHU_KY_DI * len(fs)) % len(fs)
         return fs[i], huong != pack(ten)["walk"].get("direction", "phải")
     return cu[int(max(0, t) / nhip) % len(cu)], huong != huong_cu
 

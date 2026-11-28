@@ -16,13 +16,23 @@ SAMPLES = {
     "lan": ("lan_bang_3", "lan_tao", "lan_tao.png"),
     "tung": ("tung_bang_3", "tung_tao", "tung_tao.png"),
 }
-WALK = """Vẽ sprite sheet CHÍNH XÁC 4 cột x 2 hàng, 8 ô bằng nhau, đọc trái sang phải rồi hàng dưới.
-Cùng một nhân vật nhìn nghiêng hoàn toàn sang PHẢI ở mọi ô, cùng màu và vóc dáng, bước đi trên cùng đường chân.
-Thứ tự: 1 chân trái trước chạm đất; 2 hạ trọng tâm; 3 chân phải lướt qua chân trái; 4 nâng trọng tâm;
-5 chân phải trước chạm đất; 6 hạ trọng tâm; 7 chân trái lướt qua chân phải; 8 nâng trọng tâm.
-Tay đánh đối nghịch chân. Chu kỳ lặp, không cầm vật. Mỗi ô chỉ một người toàn thân. Không vạch chia ô, không chữ,
-không số, không bóng, nền trắng #FFFFFF, cách biên từng ô ít nhất 7%, nhân vật cao khoảng 82% ô.
-Giữ đầu, thân, chiều cao, kích cỡ, hướng nhìn y hệt. Không nhân bản người ngoài 8 ô."""
+WALK = """Draw a sprite sheet of EXACTLY 4 columns x 2 rows = 8 equal cells, read left to right, then the second row.
+The same character as the reference image, seen in strict side profile facing RIGHT in every cell: same face, hair,
+clothes, body size and head size. A calm, natural, adult everyday walk (like walking home on a street).
+Classic 8-pose walk cycle, every cell DIFFERENT:
+1 contact: left foot forward heel touching ground, right foot behind on toes, legs in an inverted V; right arm forward, left arm back.
+2 recoil: left foot flat, left knee only slightly bent, right foot lifting behind.
+3 passing: standing on straight left leg, right leg passing under the body with knee slightly bent, arms close to the body.
+4 high point: on the ball of the left foot, right leg swinging forward, body at its highest.
+5 contact: RIGHT foot forward heel touching ground, left foot behind on toes; LEFT arm forward, right arm back.
+6 recoil: right foot flat, right knee only slightly bent, left foot lifting behind.
+7 passing: standing on straight right leg, left leg passing under the body.
+8 high point: on the ball of the right foot, left leg swinging forward.
+Back always straight and upright, head level. NEVER crouch, squat, hunch, tiptoe or sneak. Knees bend only a little.
+Head height changes by no more than 2 percent between cells. Arms hang relaxed with open hands and swing gently,
+never raised, no fists, no marching. Nothing in the hands. Exactly one full-body figure per cell, feet on the same
+ground line. No grid lines, no text, no numbers, no shadows, pure white #FFFFFF background. Leave at least 8 percent
+margin around each figure; the figure is about 80 percent of the cell height."""
 IDLE = """Vẽ sprite sheet CHÍNH XÁC 2 cột x 2 hàng, 4 ô bằng nhau; mỗi ô đúng một nhân vật toàn thân giống hệt
 ảnh mẫu, giữ nguyên góc nhìn, tóc, nét, quần áo, tư thế tay và chân, tỷ lệ, vị trí. CHỈ đổi mắt và miệng.
 Ô trên trái: mắt mở miệng ngậm; trên phải: mắt khép tự nhiên miệng ngậm; dưới trái: mắt mở miệng hé;
@@ -56,6 +66,8 @@ def split_sheet(im, rows, cols):
         row=sorted(parts[r*cols:(r+1)*cols],key=lambda p:p[1]); cells.extend(p[2] for p in row)
     hs=[x.height for x in cells]
     if max(hs)/min(hs)>1.30: raise ValueError("Tỷ lệ chiều cao giữa các frame lệch quá lớn")
+    if rows*cols==8 and min(hs)/max(hs)<0.93:
+        raise ValueError("Có frame khom/khuỵu gối (thấp hơn 93% frame cao nhất)")
     scale=480/max(hs)
     res=[x.resize((max(1,round(x.width*scale)),max(1,round(x.height*scale))),Image.Resampling.LANCZOS) for x in cells]
     width=max(x.width for x in res)+12
@@ -95,7 +107,7 @@ def make(ma, force=False):
                         break
                     except (OSError,ValueError) as exc:
                         print("Ảnh lưu chưa đạt:",exc,flush=True)
-            for attempt in range(2 if frames is None else 0):
+            for attempt in range(3 if frames is None else 0):
                 print("Vẽ sheet",ma,kind,"lần",attempt+1,flush=True)
                 extra = "" if attempt == 0 else (
                     " IMPORTANT: strictly regular grid, huge white gutters between poses, "
@@ -109,7 +121,7 @@ def make(ma, force=False):
                     break
                 except ValueError as exc:
                     print("Kiểm tra sheet:",exc,flush=True)
-                    if attempt == 1: raise
+                    if attempt == 2: raise
             sheet.save(tmp/f"{ma}_{kind}_sheet.jpg",quality=95)
             names=[]
             for i,im in enumerate(frames):

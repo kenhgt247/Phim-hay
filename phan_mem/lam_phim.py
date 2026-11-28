@@ -71,8 +71,8 @@ THU_MUC_ANH = [ANH, os.path.join(os.path.dirname(THU_MUC), "kho", "tach"), os.pa
 # =============================================================================
 
 GIAY_MOI_TIENG, NGHI = 0.27, 0.6
-TOC_DO_DI = 0.62      # chiều cao nhân vật / giây
-NHIP_BUOC = 0.27      # giây mỗi hình bước
+TOC_DO_DI = 0.70      # chiều cao nhân vật / giây (≈1,8 bước/giây, mỗi bước ≈0,39 chiều cao)
+NHIP_BUOC = 0.55      # giây mỗi bước chân (≈1,8 bước/giây)
 
 # Nhân vật khác trong kho: tên trong kịch bản -> tiền tố tên ảnh
 MA_NV = {"Lan": "lan", "Bố": "bo", "Mẹ": "me", "Đàn em": "danem", "Tuấn": "danem", "Tùng": "tung",
