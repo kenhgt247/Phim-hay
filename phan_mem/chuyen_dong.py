@@ -86,3 +86,74 @@ def tho(h, t, ten, noi=False):
     ht = max(1, round(h.height * (1+d)))
     if ht == h.height: return h
     return h.resize((h.width, ht), Image.Resampling.BILINEAR)
+
+
+# ---------------- uốn hình kiểu Live2D: thở bằng ngực, đầu gật/nghiêng khi nói ----------------
+from scipy.ndimage import map_coordinates
+_co_the = {}      # id ảnh -> (đỉnh đầu, cổ, hông, tâm đầu x)
+_uon = {}
+
+def _do_co_the(h):
+    k = id(h)
+    if k in _co_the: return _co_the[k]
+    a = np.asarray(h)[..., 3] > 30
+    H = a.shape[0]
+    rong = a.sum(1).astype(np.float32)
+    hang = np.nonzero(rong)[0]
+    if len(hang) < 10:
+        _co_the[k] = None; return None
+    top = hang[0]; cao = hang[-1] - top + 1
+    dau = rong[top + int(cao * .03): top + int(cao * .10) + 1]
+    rong_dau = float(np.median(dau[dau > 0])) if (dau > 0).any() else rong.max() * .3
+    co = None
+    for y in range(top + int(cao * .08), top + int(cao * .55)):
+        if rong[y] > rong_dau * 1.7: co = y; break
+    if co is None: co = top + int(cao * .2)
+    xs = np.nonzero(a[top + int(cao * .05)])[0]
+    cx = float(xs.mean()) if len(xs) else h.width / 2
+    hong = min(H - 1, co + int(cao * .35))
+    _co_the[k] = (top, co, hong, cx)
+    return _co_the[k]
+
+def _smooth(x):
+    x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+
+def bien_dang(h, t, ten, noi=False):
+    """Thở: ngực-vai nâng nhẹ (chân đứng yên). Đầu: khi nói gật/nghiêng nhẹ, khi im đung đưa rất chậm."""
+    ct = _do_co_the(h)
+    if ct is None: return h
+    top, co, hong, cx = ct
+    seed = (int(hashlib.sha256(ten.encode()).hexdigest()[:6], 16) % 1000) / 1000 * math.tau
+    chu_ky = 2.9 if noi else 3.8
+    tho_ = 0.5 - 0.5 * math.cos(t / chu_ky * math.tau + seed)              # 0..1
+    if noi: goc = 1.3 * math.sin(t * 3.4 + seed) + 0.6 * math.sin(t * 7.9 + 2 * seed)
+    else:   goc = 0.55 * math.sin(t * 0.55 + seed)
+    q_tho, q_goc = round(tho_ * 12), round(goc / 0.2)
+    k = (id(h), q_tho, q_goc)
+    if k in _uon: return _uon[k]
+    if len(_uon) > 160: _uon.clear()
+    H, W = h.height, h.width; cao = H - top
+    R = min(H, hong + 2)                                               # chỉ uốn phần trên hông, chân giữ nguyên
+    bien = 0.007 * cao * q_tho / 12                                    # độ nâng ngực (px)
+    th = math.radians(q_goc * 0.2)
+    yy, xx = np.mgrid[0:R, 0:W].astype(np.float32)
+    w_tho = _smooth((hong - yy) / max(1, hong - co))                    # 0 ở hông → 1 từ cổ trở lên
+    w_dau = _smooth((co + 0.03 * cao - yy) / (0.06 * cao))             # 1 ở đầu, 0 dưới cổ
+    a_ = -th * w_dau
+    px, py = xx - cx, yy - co
+    sx = (cx + px * np.cos(a_) - py * np.sin(a_)).astype(np.float32)
+    sy = (yy + bien * w_tho + (px * np.sin(a_) + py * np.cos(a_)) - py).astype(np.float32)
+    src = np.asarray(h)
+    tren = src[:R].astype(np.float32); al = tren[..., 3:4] / 255
+    pre = np.concatenate([tren[..., :3] * al, tren[..., 3:4]], 2)
+    try:
+        import cv2
+        out = cv2.remap(pre, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    except ImportError:
+        out = np.stack([map_coordinates(pre[..., c], [sy, sx], order=1, mode="constant", cval=0) for c in range(4)], 2)
+    a2 = np.clip(out[..., 3:4], 1e-3, 255) / 255
+    rgb = np.where(out[..., 3:4] > 0.5, out[..., :3] / a2, 0)
+    tren2 = np.concatenate([np.clip(rgb, 0, 255), np.clip(out[..., 3:4], 0, 255)], 2).astype(np.uint8)
+    res = Image.fromarray(np.concatenate([tren2, src[R:]], 0), "RGBA")
+    _uon[k] = res
+    return res

@@ -543,7 +543,7 @@ def dung(ds, kb, tam, preview=False, output=None):
                 if c["tien_canh_hien"] is None: c["tien_canh_hien"] = c["tien_canh"]
             else:
                 the_gioi = c["nen_img"].copy()
-            vi_tri = {}; mat_shot = None
+            vi_tri = {}; mat_shot = None; mat_ai = None
             def do_sau(item):
                 _, n = item
                 x = n["x"]
@@ -563,7 +563,7 @@ def dung(ds, kb, tam, preview=False, output=None):
                 co_tt = 1.0
                 tte = tu_the_cua(cf, tu_the)
                 if dang_di is None and isinstance(tte, dict):
-                    mat_shot = tte["mat"]
+                    mat_shot = tte["mat"]; mat_ai = ten
                     if loi and loi["ai"] == ten and loi["t0"] <= tt < loi["t1"] and not im_lang(loi["noi"]):
                         k = tt - loi["t0"]
                         if loi.get("viseme"): mat_shot = mat_noi(mat_shot, hinh_tai(loi, k))
@@ -594,7 +594,7 @@ def dung(ds, kb, tam, preview=False, output=None):
                 cnv = cao_nv * co; h = hinh_nv(f_, cnv * co_tt, bc["mau"], lat)
                 cx = x * W
                 if dang_di is None:
-                    h = chuyen_dong.tho(h, tt, ten, dang_noi)
+                    h = chuyen_dong.bien_dang(h, tt, ten, dang_noi)
                 s = bong(int(cnv * 0.34), int(cnv * 0.045))
                 the_gioi.paste(s, (int(cx - s.width / 2), int(chan_y - s.height / 2)), s)
                 the_gioi.paste(h, (int(cx - h.width / 2), int(chan_y - h.height + nhun)), h)
@@ -673,6 +673,7 @@ def dung(ds, kb, tam, preview=False, output=None):
                 if goc and goc[1] == "đặc tả":
                     p_dt = min(1.0, max(0.0, (tt - goc[0]) / 3.0)); p_dt = p_dt * p_dt * (3 - 2 * p_dt); zoom = 1 + 0.75 * p_dt
                 fm = hinh_nv(mat_shot, CAO * 0.96, bc["mau"], False)
+                fm = chuyen_dong.bien_dang(fm, tt, mat_ai or "", bool(loi and loi["ai"] == mat_ai and not im_lang(loi["noi"]) and loi["t0"] <= tt < loi["t1"]))
                 if zoom > 1.001: fm = fm.resize((int(fm.width * zoom), int(fm.height * zoom)), Image.BILINEAR)
                 y_mat = CAO - fm.height + (CAO / 2 - (CAO - fm.height + fm.height * 0.36)) * p_dt
                 khung.paste(fm, ((RONG - fm.width) // 2, int(y_mat)), fm)

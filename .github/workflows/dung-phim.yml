@@ -36,7 +36,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
-      - run: pip install pillow numpy scipy
+      - run: pip install pillow numpy scipy opencv-python-headless
       - if: ${{ !inputs.preview }}
         run: pip install vieneu
       - uses: actions/cache@v4
