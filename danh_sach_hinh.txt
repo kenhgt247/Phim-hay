@@ -294,3 +294,116 @@ Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, án
 
 ## hien_bang_mat_3_mF | mẫu: hien_bang_mat_3 | loại: mặt
 Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: môi chu lại tròn và nhỏ, chỉ hở một khe nhỏ, như đang nói "u", "ư". Không thay đổi gì khác.
+
+# ===== XOAY 3/4 ĐỂ ĐỐI THOẠI (vẽ hướng phải, hướng trái thì phần mềm tự lật) =====
+## hien_34_noi | mẫu: hien_hien_ngam | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## hien_34_noi_mo | mẫu: hien_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## hien_34_nghe | mẫu: hien_hien_ngam | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## lan_34_noi | mẫu: lan_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## lan_34_noi_mo | mẫu: lan_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## lan_34_nghe | mẫu: lan_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## kela_34_noi | mẫu: kela_ngam | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## kela_34_noi_mo | mẫu: kela_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## kela_34_nghe | mẫu: kela_ngam | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## danem_34_noi | mẫu: danem_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## danem_34_noi_mo | mẫu: danem_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## danem_34_nghe | mẫu: danem_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## tung_34_noi | mẫu: tung_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## tung_34_noi_mo | mẫu: tung_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## tung_34_nghe | mẫu: tung_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## bo_34_noi | mẫu: bo_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## bo_34_noi_mo | mẫu: bo_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## bo_34_nghe | mẫu: bo_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## me_34_noi | mẫu: me_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## me_34_noi_mo | mẫu: me_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## me_34_nghe | mẫu: me_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## tam_34_noi | mẫu: tam_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## tam_34_noi_mo | mẫu: tam_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## tam_34_nghe | mẫu: tam_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## minh_34_noi | mẫu: minh_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## minh_34_noi_mo | mẫu: minh_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## minh_34_nghe | mẫu: minh_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## ngoc_34_noi | mẫu: ngoc_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## ngoc_34_noi_mo | mẫu: ngoc_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## ngoc_34_nghe | mẫu: ngoc_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## hientre_34_noi | mẫu: hientre_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng tự nhiên, đang nói chuyện: một tay hơi đưa ra phía trước ngang hông như đang giải thích, tay kia buông tự nhiên, miệng ngậm.
+
+## hientre_34_noi_mo | mẫu: hientre_34_noi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+## hientre_34_nghe | mẫu: hientre_tao | loại: đơn
+Vẽ lại ĐÚNG nhân vật trong ảnh mẫu: giữ nguyên khuôn mặt, kiểu tóc, quần áo, giày dép, màu sắc, tỷ lệ cơ thể và nét vẽ. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, đứng giữa khung, chừa khoảng trắng xung quanh, nền trắng trơn, không bóng đổ, không chữ. Nhân vật xoay người góc 3/4 sang PHẢI: thân và mặt hướng về phía bên phải khung hình (như đang nhìn một người đứng bên phải), vẫn thấy rõ cả hai mắt và khuôn mặt, vai bên phải hơi lùi ra sau. Đứng thẳng, hai tay buông tự nhiên dọc thân, đang chăm chú lắng nghe người đối diện, miệng ngậm.
+
+## hien_34_ngoi | mẫu: hien_bang_ngoi_1 | loại: đơn
+Vẽ lại ĐÚNG nhân vật và chiếc ghế xoay văn phòng màu đen trong ảnh mẫu: giữ nguyên khuôn mặt, tóc, quần áo, màu sắc, nét vẽ. Nhân vật ngồi trên ghế xoay, cả người và ghế xoay góc 3/4 sang PHẢI (như đang nói chuyện với người đứng bên phải), vẫn thấy rõ khuôn mặt, hai tay đặt nhẹ trên đùi, miệng ngậm. Toàn thân cả ghế, nền trắng trơn, không bóng đổ, không chữ.
+
+## hien_34_ngoi_mo | mẫu: hien_34_ngoi | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
+
+# Tư thế ngồi số 3 trước đây ngồi trên không khí: thêm ghế gỗ
+## hien_ngoi_ghe | mẫu: hien_bang_ngoi_3 | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế ngồi, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí. Chỉ thêm một chiếc ghế gỗ tựa lưng màu nâu sẫm kiểu Việt Nam ngay dưới người, nhân vật ngồi đúng trên mặt ghế, thấy chân ghế chạm đất. Nền trắng trơn, không bóng đổ.
+
+## hien_ngoi_ghe_mo | mẫu: hien_ngoi_ghe | loại: đơn
+Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.
