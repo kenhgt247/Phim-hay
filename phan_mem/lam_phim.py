@@ -57,7 +57,7 @@ NHAN_VAT = {
 BOI_CANH = {
     "pho_dem":    {"anh": "bg_pho_dem.png",
                    # vỉa hè: chân người nằm sau hàng cây/cột điện (gốc cây ở mép vỉa hè)
-                   "chan": [(0, 0.765, 1.0), (0.3, 0.748, 0.97), (0.5, 0.718, 0.88), (0.7, 0.688, 0.74), (0.9, 0.662, 0.6), (1.0, 0.652, 0.55)], "cao_nv": 0.30, "khung": 0.56, "mau": (0.80, 0.74, 0.66), "am_nen": "pho_dem",
+                   "chan": [(0, 0.778, 1.0), (0.3, 0.761, 0.97), (0.5, 0.731, 0.88), (0.7, 0.701, 0.74), (0.9, 0.675, 0.6), (1.0, 0.665, 0.55)], "cao_nv": 0.30, "khung": 0.56, "mau": (0.80, 0.74, 0.66), "am_nen": "pho_dem",
                    # thân cây và cột điện đứng TRƯỚC người đi trên vỉa hè
                    "tien_canh": [
                        [(0.176, 0.30), (0.193, 0.30), (0.186, 0.50), (0.180, 0.60), (0.177, 0.785), (0.162, 0.785), (0.163, 0.60), (0.170, 0.50)],
@@ -122,9 +122,40 @@ def tu_the_cua(cf, ten_tt):
     ten_anh = ten_tt.replace(".png", "")
     tim_file(ten_anh + ".png")
     if "_mat_" in ten_anh: return {"mat": ten_anh + ".png"}
+    if ten_anh + ".png" in THAY_ANH and co_anh(THAY_ANH[ten_anh + ".png"]):
+        return (THAY_ANH[ten_anh + ".png"], None, 0.80)
     mt = mo_ta_tu_the().get(ten_anh, "").lower()
     ngoi = "ngoi" in ten_anh or mt.startswith(("ngồi", "nằm")) or ten_anh in ("hien_bang_lanh_5", "kela_bang_5")
     return (ten_anh + ".png", None, 0.80 if ngoi else 1.0)
+
+# ---------------- đối thoại: tự xoay 3/4 về phía người đối diện ----------------
+MA_GOC = {"Hiền": "hien", "Kẻ lạ": "kela", "Hắc": "kela"}
+THAY_ANH = {"hien_bang_ngoi_3.png": "hien_ngoi_ghe.png"}   # tư thế cũ lỗi (ngồi trên không) -> bản đã thêm ghế
+TU_THE_THUONG = {"hiền", "lạnh", "thường", "đứng"}            # tư thế đứng mặc định, được phép tự xoay
+def ma_nv(ten):
+    ten = TEN_KHAC.get(ten, ten)
+    return MA_GOC.get(ten) or MA_NV.get(ten)
+
+_co_anh = {}
+def co_anh(f):
+    if f not in _co_anh:
+        try: tim_file(f); _co_anh[f] = True
+        except FileNotFoundError: _co_anh[f] = False
+    return _co_anh[f]
+
+def xoay_doi_thoai(ten, tu_the, ngam, dang_noi, x, x_ban):
+    """Trả về (ảnh, lật, cỡ) nếu nên xoay 3/4 về phía người đối diện, không thì None."""
+    ma = ma_nv(ten)
+    if not ma or x_ban is None: return None
+    cf = lay_nv(ten)
+    ngoi = tu_the in ("ngồi", "ngồi lạnh")
+    if ngoi:
+        f = f"{ma}_34_ngoi.png"; co = 0.80
+    elif tu_the in TU_THE_THUONG or tu_the == cf.get("mac_dinh") or ngam in (f"{ma}_tao.png",):
+        f = f"{ma}_34_noi.png" if dang_noi else f"{ma}_34_nghe.png"; co = 1.0
+    else: return None
+    if not co_anh(f): return None
+    return f, x_ban < x, co
 
 _mo = {}
 def mo_cua(ngam):
@@ -141,6 +172,13 @@ def lay_canh(ten):
     BOI_CANH[ten] = {"anh": ten_anh + ".png", "chan": 0.93, "cao_nv": 0.55, "khung": 1.0,
                      "mau": CANH_DEM.get(k, (1.0, 0.98, 0.95)), "am_nen": "pho_dem" if k in ("bo_ke", "quan_nhau") else None}
     return BOI_CANH[ten]
+
+def vi_tri_x(n, tt):
+    x = n["x"]
+    for a, b, x0, x1 in n["di"]:
+        if tt >= b: x = x1
+        elif tt >= a: x = x0 + (x1 - x0) * (tt - a) / (b - a)
+    return x
 
 def theo_vi_tri(chan, x):
     """Trả về (độ cao chân, hệ số cỡ) tại vị trí x."""
@@ -341,6 +379,34 @@ def mat_noi(mat, hinh):
     ten = mat[:-4] + "_m" + hinh + ".png"
     try: tim_file(ten); return ten
     except FileNotFoundError: return mat
+
+_bong_cache = {}
+def bong_chan(h, cnv):
+    """Bóng tiếp đất: một vùng mờ rộng dưới cả hai chân + bóng đậm nhỏ dưới bàn chân đang chạm sàn."""
+    k = (id(h), int(cnv))
+    if k in _bong_cache: return _bong_cache[k]
+    if len(_bong_cache) > 300: _bong_cache.clear()
+    a = np.asarray(h)[..., 3] > 40
+    hang = np.nonzero(a.any(1))[0]
+    if len(hang) == 0:
+        res = (Image.new("RGBA", (1, 1)), 0); _bong_cache[k] = res; return res
+    day = hang[-1]; Hh = hang[-1] - hang[0] + 1
+    vung_chan = a[max(0, day - int(Hh * 0.06)): day + 1].any(0)
+    cham = a[max(0, day - max(2, int(Hh * 0.015))): day + 1].any(0)     # phần chạm sàn
+    cot = np.nonzero(vung_chan)[0]
+    pad = int(cnv * 0.08); cao = max(8, int(cnv * 0.07))
+    img = Image.new("RGBA", (h.width + 2 * pad, cao), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    if len(cot):
+        x0, x1 = cot[0], cot[-1]; w = (x1 - x0) * 0.62 + cnv * 0.05; xm = (x0 + x1) / 2 + pad
+        d.ellipse((xm - w, cao / 2 - cnv * 0.016, xm + w, cao / 2 + cnv * 0.016), fill=(0, 0, 0, 70))
+    c_ = np.nonzero(cham)[0]
+    if len(c_):
+        tach = np.split(c_, np.nonzero(np.diff(c_) > max(3, h.width * 0.03))[0] + 1)
+        for r in tach:
+            xm = (r[0] + r[-1]) / 2 + pad; w = (r[-1] - r[0]) * 0.62 + cnv * 0.012
+            d.ellipse((xm - w, cao / 2 - cnv * 0.008, xm + w, cao / 2 + cnv * 0.009), fill=(0, 0, 0, 150))
+    img = img.filter(ImageFilter.GaussianBlur(max(1, cnv * 0.006)))
+    res = (img, -pad); _bong_cache[k] = res; return res
 
 import functools
 @functools.lru_cache(None)
@@ -578,6 +644,17 @@ def dung(ds, kb, tam, preview=False, output=None):
                     nhun = 0 if chuyen_dong.la_frame(f_) else -abs(math.sin(dang_di * math.pi / NHIP_BUOC)) * cao_nv * 0.006
                 else:
                     ngam, mo = tte[0], tte[1]; f_ = ngam; lat = False; nhun = 0
+                    # có người khác trong cảnh: xoay 3/4 về phía người gần nhất
+                    x_ban = None
+                    for t2, n2 in c["nvs"].items():
+                        if t2 == ten: continue
+                        x2 = vi_tri_x(n2, tt)
+                        if x_ban is None or abs(x2 - x) < abs(x_ban - x): x_ban = x2
+                    dang_noi0 = bool(loi and loi["ai"] == ten and tt < loi["t1"] and not im_lang(loi["noi"]))
+                    xd = xoay_doi_thoai(ten, tu_the, ngam, dang_noi0, x, x_ban)
+                    if xd:
+                        ngam, lat, co_x = xd; f_ = ngam; mo = None
+                        tte = (ngam, None, co_x)
                     muc = 0
                     dang_noi = bool(loi and loi["ai"] == ten and tt < loi["t1"] and not im_lang(loi["noi"]))
                     if mo is None: mo = mo_cua(ngam)
@@ -593,10 +670,11 @@ def dung(ds, kb, tam, preview=False, output=None):
                 cy_f, co = theo_vi_tri(bc["chan"], x); chan_y = cy_f * H; co = round(co * 50) / 50
                 cnv = cao_nv * co; h = hinh_nv(f_, cnv * co_tt, bc["mau"], lat)
                 cx = x * W
+                h_goc = h
                 if dang_di is None:
                     h = chuyen_dong.bien_dang(h, tt, ten, dang_noi)
-                s = bong(int(cnv * 0.34), int(cnv * 0.045))
-                the_gioi.paste(s, (int(cx - s.width / 2), int(chan_y - s.height / 2)), s)
+                s, ox = bong_chan(h_goc, cnv)
+                the_gioi.paste(s, (int(cx - h_goc.width / 2 + ox), int(chan_y - s.height / 2)), s)
                 the_gioi.paste(h, (int(cx - h.width / 2), int(chan_y - h.height + nhun)), h)
                 # điện thoại rung: người đứng yên, chỉ hiện vạch rung nhỏ cạnh túi quần (3 đợt rung)
                 for r in n["rung"]:
@@ -646,6 +724,11 @@ def dung(ds, kb, tam, preview=False, output=None):
                         # (chiều cao khung, tâm khung tính từ chân) – trung: từ gối, cận: từ ngực, đặc tả: mắt
                         k_kh, k_y = {"trung": (0.95, 0.58), "cận": (0.58, 0.74), "đặc tả": (0.30, 0.86)}[g]
                         q = 1.0 if g != "đặc tả" else p
+                        # chừa khoảng trống phía trước mặt người nói (hướng về người đối diện)
+                        khac = [v[0] for t_, v in vi_tri.items() if t_ != ai_]
+                        if khac and g != "đặc tả":
+                            ban = min(khac, key=lambda x_: abs(x_ - mx_))
+                            mx_ = mx_ + (1 if ban > mx_ else -1) * cnv_ * k_kh * RONG / CAO * 0.14
                         kh = kh + (cnv_ * k_kh - kh) * q; mx = mx + (mx_ - mx) * q; my = my + (cy_0 - cnv_ * k_y - my) * q
                     else: kh *= {"trung": 0.83, "cận": 0.65, "đặc tả": 0.5}[g]
                 elif g == "tiến": kh *= 1 - 0.18 * p

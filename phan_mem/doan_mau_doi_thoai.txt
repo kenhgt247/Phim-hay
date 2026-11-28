@@ -1,0 +1,26 @@
+# Đoạn mẫu: đối thoại đối diện nhau, ngồi ghế đúng, chân chạm đất. Không có lệnh máy quay: đạo diễn tự động chọn góc.
+[Cảnh: van_phong | Hiền 23, Ngọc 72]
+* Nhạc: căng thẳng
+* Hiền: ngồi
+Dẫn chuyện: Bảy giờ sáng. Hiền gọi Ngọc đến trung tâm.
+Ngọc: Thầy gọi em sớm thế, có chuyện gì không ạ?
+Hiền: Ngọc, thầy hỏi thật. Cái công ty em đóng tiền, em đã đến tận văn phòng của họ chưa?
+Ngọc: Dạ rồi ạ. Văn phòng đẹp lắm thầy.
+Hiền: Em nghe thầy. Đừng đóng thêm đồng nào nữa.
+Ngọc: Thầy làm em sợ quá. Có phải họ lừa em không ạ?
+
+[Cảnh: pho_dem | Hiền 34, Hắc 56]
+* Nhạc: bí ẩn
+Dẫn chuyện: Đêm. Một người lạ đứng chờ trước cửa trung tâm.
+Hắc: Lâu quá không gặp. Anh vẫn hiền như ngày xưa nhỉ.
+Hiền: Anh muốn gì?
+Hắc: Muốn gì à? Tôi chỉ muốn ôn lại chuyện cũ thôi.
+* Hắc: đi tới 80
+Dẫn chuyện: Hắn cười, quay lưng bước đi.
+
+[Cảnh: nha_que | Hiền 30, Bố 62]
+* Nhạc: ấm áp
+* Hiền: hien_bang_ngoi_3
+* Bố: bo_them_1
+Bố: Ngồi xuống đây. Uống chén trà đầu năm.
+Hiền: Con mời bố.
