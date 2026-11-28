@@ -143,3 +143,13 @@ def rung_dien_thoai():
         r = np.sign(np.sin(2 * np.pi * 160 * tt)) * np.sin(np.pi * tt / 0.32) * 0.22
         i = int(k * 0.5 * SR); y[i:i + len(r)] += r
     return y
+
+
+def qua_dien_thoai(x, sr):
+    """Giọng nghe qua loa điện thoại: cắt trầm và bổng (300–3400 Hz), hơi rè, nhỏ hơn một chút."""
+    from scipy.signal import butter, sosfilt
+    sos = butter(4, [300, 3400], btype="bandpass", fs=sr, output="sos")
+    y = sosfilt(sos, np.asarray(x, dtype=np.float32))
+    y = np.tanh(y * 2.2) / np.tanh(2.2)
+    m = np.abs(y).max() + 1e-9
+    return (y / m * 0.75).astype(np.float32)

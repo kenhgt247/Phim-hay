@@ -22,7 +22,7 @@ ANH = os.path.join(os.path.dirname(THU_MUC), "mau")
 # ====== CÀI ĐẶT ==============================================================
 RONG, CAO, FPS = 1280, 720, 25
 CHE_DO = {"nhanh": (640, 360, 15), "720p": (1280, 720, 25), "1080p": (1920, 1080, 25)}
-MAY_QUAY = {"xa", "toàn", "trung", "cận", "tiến", "lùi", "trái", "phải"}
+MAY_QUAY = {"xa", "toàn", "trung", "cận", "đặc tả", "tiến", "lùi", "trái", "phải"}
 HIEU_UNG = {"mưa", "tắt mưa", "rung", "chớp"}
 NHAC = {"bí ẩn", "căng thẳng", "ấm áp", "buồn", "tắt"}
 BO_NHO_GIONG = Path(os.environ.get("PHIM_CACHE_GIONG", os.path.join(THU_MUC, "_cache_giong")))
@@ -185,7 +185,26 @@ def doc_kich_ban(p):
         raise ValueError(f"Dòng {so_dong}: sai cú pháp: {dong}")
     if not ds: raise ValueError("Kịch bản không có cảnh")
     if cho and canh is not None: canh["loi"].append({"ai": "Dẫn chuyện", "the": [], "noi": "", "dong_tac": cho})
+    for c in ds: dao_dien_tu_dong(c)
     return ds
+
+def dao_dien_tu_dong(canh):
+    """Cảnh không có lệnh '* Máy quay' nào thì tự chọn góc máy theo luật đạo diễn:
+    mở cảnh toàn → người đi thì máy lùi theo → điện thoại rung thì đẩy máy vào →
+    người nói thì trung cảnh, nói tiếp câu thứ hai thì cận → dẫn chuyện thì trả về khung tự động."""
+    if any(ai == "Máy quay" for l in canh["loi"] for ai, _ in l["dong_tac"]): return
+    truoc = None
+    for i, l in enumerate(canh["loi"]):
+        them = []
+        dts = l["dong_tac"]
+        if i == 0: them.append("toàn")
+        if any(dt.startswith("đi tới") for _, dt in dts): them.append("xa")
+        elif any(dt == "rung" for _, dt in dts): them.append("tiến")
+        elif l["ai"] != "Dẫn chuyện" and not im_lang(l["noi"]) and "cận" not in l["the"]:
+            them.append("cận" if truoc == l["ai"] else "trung")
+        elif l["ai"] == "Dẫn chuyện" and truoc not in (None, "Dẫn chuyện") and i > 0: them.append("xa")
+        l["dong_tac"] = dts + [("Máy quay", g) for g in them[-1:]] if i else dts + [("Máy quay", g) for g in them[:1]]
+        if not im_lang(l["noi"]): truoc = l["ai"]
 
 # ---------------- giọng ----------------
 def wav_hop_le(p):
@@ -396,6 +415,7 @@ def dung(ds, kb, tam, preview=False, output=None):
             if "wav" in l:
                 d, s0 = doc_wav(l["wav"])
                 if s0 != sr: d = np.interp(np.linspace(0, len(d), int(len(d) * sr / s0), endpoint=False), np.arange(len(d)), d).astype(np.float32)
+                if "điện thoại" in l["the"]: d = am_thanh.qua_dien_thoai(d, sr)
                 them(giong, d, l["t0"], 0.9)
         if c["bc"].get("am_nen"):
             x = am_thanh.nen_moi_truong(c["bc"]["am_nen"], c["t1"] - c["t0"]) * am_thanh.bao(c["t1"] - c["t0"], 0.4, 0.4)
@@ -429,7 +449,7 @@ def dung(ds, kb, tam, preview=False, output=None):
     Path(ra).parent.mkdir(parents=True, exist_ok=True)
     tmp_ra = ra + ".part.mp4"
     lenh = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{RONG}x{CAO}", "-r", str(FPS), "-i", "-"]
-    lenh += ["-i", wav_ra, "-c:a", "aac", "-b:a", "160k", "-shortest"]
+    lenh += ["-i", wav_ra, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-shortest"]
     lenh += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp_ra]
     ff = subprocess.Popen(lenh, stdin=subprocess.PIPE)
     font = tim_font(max(18, round(46 * CAO / 720)))
@@ -528,12 +548,22 @@ def dung(ds, kb, tam, preview=False, output=None):
                 a, g = goc; p = min(1.0, max(0.0, (tt - a) / 2.0))
                 p = p * p * (3 - 2 * p)
                 if g == "toàn": kh = max(kh, H)
-                elif g == "trung": kh *= 0.83
-                elif g == "cận": kh *= 0.65
+                elif g in ("trung", "cận", "đặc tả"):
+                    # khung theo người đang nói (hoặc người duy nhất trong cảnh)
+                    ai_ = (loi["ai"] if loi and loi["ai"] in vi_tri else None) or (next(iter(vi_tri)) if len(vi_tri) == 1 else None)
+                    if ai_:
+                        mx_, cy_0, cnv_ = vi_tri[ai_]
+                        # (chiều cao khung, tâm khung tính từ chân) – trung: từ gối, cận: từ ngực, đặc tả: mắt
+                        k_kh, k_y = {"trung": (0.95, 0.58), "cận": (0.58, 0.74), "đặc tả": (0.30, 0.86)}[g]
+                        q = min(1.0, max(0.0, (tt - a) / 1.2)); q = q * q * (3 - 2 * q)
+                        kh = kh + (cnv_ * k_kh - kh) * q; mx = mx + (mx_ - mx) * q; my = my + (cy_0 - cnv_ * k_y - my) * q
+                    else: kh *= {"trung": 0.83, "cận": 0.65, "đặc tả": 0.5}[g]
                 elif g == "tiến": kh *= 1 - 0.18 * p
                 elif g == "lùi": kh *= 1 + 0.18 * p
                 elif g == "trái": mx -= W * 0.12 * p
                 elif g == "phải": mx += W * 0.12 * p
+            # máy cầm tay: trôi rất nhẹ cho có hơi thở điện ảnh
+            mx += math.sin(tt * 0.71) * kh * 0.006; my += math.sin(tt * 0.53 + 1.3) * kh * 0.004
             if cam is None or canh_truoc is not c: cam = [mx, my, kh]
             else:
                 k_ = 1 - (1 - 0.07) ** (25 / FPS); cam = [cam[0] + (mx - cam[0]) * k_, cam[1] + (my - cam[1]) * k_, cam[2] + (kh - cam[2]) * k_]
@@ -542,9 +572,15 @@ def dung(ds, kb, tam, preview=False, output=None):
             if cw_ > W: cw_ = W; ch_ = cw_ * CAO / RONG
             cx_ = min(max(cam[0], cw_ / 2), W - cw_ / 2); cy_ = min(max(cam[1], ch_ / 2), H - ch_ / 2)
             khung = the_gioi.crop((int(cx_ - cw_ / 2), int(cy_ - ch_ / 2), int(cx_ + cw_ / 2), int(cy_ + ch_ / 2))).resize((RONG, CAO), Image.BILINEAR)
-            if mat_shot:   # cắt sang cận khuôn mặt
-                khung = c["nen_mo"].copy(); fm = hinh_nv(mat_shot, CAO * 0.96, bc["mau"], False)
-                khung.paste(fm, ((RONG - fm.width) // 2, CAO - fm.height), fm)
+            if mat_shot:   # cắt sang cận khuôn mặt; "đặc tả" thì đẩy dần vào đôi mắt
+                khung = c["nen_mo"].copy()
+                zoom, p_dt = 1.0, 0.0
+                if goc and goc[1] == "đặc tả":
+                    p_dt = min(1.0, max(0.0, (tt - goc[0]) / 3.0)); p_dt = p_dt * p_dt * (3 - 2 * p_dt); zoom = 1 + 0.75 * p_dt
+                fm = hinh_nv(mat_shot, CAO * 0.96, bc["mau"], False)
+                if zoom > 1.001: fm = fm.resize((int(fm.width * zoom), int(fm.height * zoom)), Image.BILINEAR)
+                y_mat = CAO - fm.height + (CAO / 2 - (CAO - fm.height + fm.height * 0.36)) * p_dt
+                khung.paste(fm, ((RONG - fm.width) // 2, int(y_mat)), fm)
 
             for t0, k in hu_sk:
                 if k == "rung" and 0 <= tt - t0 < 0.6:
