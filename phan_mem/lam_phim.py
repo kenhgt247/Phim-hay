@@ -418,8 +418,9 @@ def dung(ds, kb, tam, preview=False, output=None):
                 if "điện thoại" in l["the"]: d = am_thanh.qua_dien_thoai(d, sr)
                 them(giong, d, l["t0"], 0.9)
         if c["bc"].get("am_nen"):
-            x = am_thanh.nen_moi_truong(c["bc"]["am_nen"], c["t1"] - c["t0"]) * am_thanh.bao(c["t1"] - c["t0"], 0.4, 0.4)
-            them(moi_truong, x, c["t0"])
+            som = 0.6 if c is not ds[0] else 0.0   # tiếng nền cảnh sau vào trước hình một chút (J-cut)
+            x = am_thanh.nen_moi_truong(c["bc"]["am_nen"], c["t1"] - c["t0"] + som) * am_thanh.bao(c["t1"] - c["t0"] + som, 0.5, 0.4)
+            them(moi_truong, x, c["t0"] - som)
         for n in c["nvs"].values():
             for r in n["rung"]: them(dong, am_thanh.rung_dien_thoai(), r)
             for (a, b, x0, x1) in n["di"]:
@@ -450,12 +451,13 @@ def dung(ds, kb, tam, preview=False, output=None):
     tmp_ra = ra + ".part.mp4"
     lenh = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{RONG}x{CAO}", "-r", str(FPS), "-i", "-"]
     lenh += ["-i", wav_ra, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-shortest"]
+    lenh += ["-vf", "eq=contrast=1.04:saturation=1.06:gamma=0.98,noise=alls=4:allf=t"]
     lenh += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp_ra]
     ff = subprocess.Popen(lenh, stdin=subprocess.PIPE)
     font = tim_font(max(18, round(46 * CAO / 720)))
     ty_le = CAO / 720
     so_khung = int(tong * FPS); print(f">> Dựng {so_khung} khung hình ({tong:.0f} giây)...")
-    cam = None; canh_truoc = None
+    cam = None; canh_truoc = None; goc_truoc = None
     # hiệu ứng hình: tối viền, mưa, rung khung, chớp sáng
     yy, xx = np.mgrid[0:CAO, 0:RONG]; r_ = np.sqrt(((xx - RONG / 2) / (RONG / 2)) ** 2 + ((yy - CAO / 2) / (CAO / 2)) ** 2)
     toi_vien = Image.fromarray((np.clip((r_ - 0.75) / 0.7, 0, 1) * 150).astype(np.uint8), "L")
@@ -554,6 +556,10 @@ def dung(ds, kb, tam, preview=False, output=None):
                     kh = max(kh, cao_can * 1.25)
                     my = (max(v[1] for v in trong) + min(v[1] - v[2] for v in trong)) / 2 + kh * 0.06
             goc = next(((a, g) for a, g in reversed(c["goc"]) if a <= tt), None)
+            # đổi cỡ cảnh = cắt dứt khoát (như dựng phim thật), chỉ tiến/lùi/đặc tả mới trượt máy
+            cat = goc is not None and goc != goc_truoc and goc[1] in ("toàn", "trung", "cận", "xa")
+            goc_truoc = goc
+            ai_di = any(a_ <= tt < b_ for n_ in c["nvs"].values() for a_, b_, _, _ in n_["di"])
             if goc:
                 a, g = goc; p = min(1.0, max(0.0, (tt - a) / 2.0))
                 p = p * p * (3 - 2 * p)
@@ -565,16 +571,19 @@ def dung(ds, kb, tam, preview=False, output=None):
                         mx_, cy_0, cnv_ = vi_tri[ai_]
                         # (chiều cao khung, tâm khung tính từ chân) – trung: từ gối, cận: từ ngực, đặc tả: mắt
                         k_kh, k_y = {"trung": (0.95, 0.58), "cận": (0.58, 0.74), "đặc tả": (0.30, 0.86)}[g]
-                        q = min(1.0, max(0.0, (tt - a) / 1.2)); q = q * q * (3 - 2 * q)
+                        q = 1.0 if g != "đặc tả" else p
                         kh = kh + (cnv_ * k_kh - kh) * q; mx = mx + (mx_ - mx) * q; my = my + (cy_0 - cnv_ * k_y - my) * q
                     else: kh *= {"trung": 0.83, "cận": 0.65, "đặc tả": 0.5}[g]
                 elif g == "tiến": kh *= 1 - 0.18 * p
                 elif g == "lùi": kh *= 1 + 0.18 * p
                 elif g == "trái": mx -= W * 0.12 * p
                 elif g == "phải": mx += W * 0.12 * p
-            # máy cầm tay: trôi rất nhẹ cho có hơi thở điện ảnh
-            mx += math.sin(tt * 0.71) * kh * 0.006; my += math.sin(tt * 0.53 + 1.3) * kh * 0.004
-            if cam is None or canh_truoc is not c: cam = [mx, my, kh]
+                # giữ một góc quá 6 giây mà không ai đi: đẩy máy vào thật chậm cho khỏi "chết hình"
+                if g in ("toàn", "trung", "cận", "xa") and not ai_di and tt - a > 6:
+                    kh *= 1 - 0.07 * min(1.0, (tt - a - 6) / 5)
+            # máy cầm tay: trôi rất nhẹ
+            mx += math.sin(tt * 0.71) * kh * 0.003; my += math.sin(tt * 0.53 + 1.3) * kh * 0.002
+            if cam is None or canh_truoc is not c or cat: cam = [mx, my, kh]
             else:
                 k_ = 1 - (1 - 0.07) ** (25 / FPS); cam = [cam[0] + (mx - cam[0]) * k_, cam[1] + (my - cam[1]) * k_, cam[2] + (kh - cam[2]) * k_]
             canh_truoc = c
