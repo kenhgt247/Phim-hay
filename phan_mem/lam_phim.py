@@ -294,6 +294,24 @@ def hinh_nv(f, cao_px, mau, lat):
     if lat: h = h.transpose(Image.FLIP_LEFT_RIGHT)
     _cache2[k] = h; return h
 
+DO_SAU_PL = 0.20   # mức lệch nhiều lớp: 0 = phẳng
+_pl_cache = {}
+def nen_nhieu_lop(c, dx):
+    """Dời từng điểm ảnh nền theo độ sâu: điểm gần trôi ngược hướng máy nhiều hơn điểm xa."""
+    k = (id(c), dx)
+    if k not in _pl_cache:
+        if len(_pl_cache) > 48: _pl_cache.clear()
+        a = c["nen_arr"]; Hh, Ww = a.shape[:2]
+        if "pl_xs" not in c: c["pl_xs"] = np.arange(Ww, dtype=np.float32)[None, :]
+        sx = np.clip(c["pl_xs"] + dx * c["pl"], 0, Ww - 1).astype(np.int32); sy = np.arange(Hh)[:, None]
+        out = Image.fromarray(a[sy, sx]); tc = None
+        if c.get("tc_mask") is not None:   # lớp che phía trước trượt cùng ảnh nền
+            tc = out.convert("RGBA"); tc.putalpha(Image.fromarray(c["tc_mask"][sy, sx]))
+        _pl_cache[k] = (out, tc)
+    out, tc = _pl_cache[k]
+    c["tien_canh_hien"] = tc
+    return out.copy()
+
 import functools
 @functools.lru_cache(None)
 def bong(rong, cao):
@@ -352,6 +370,15 @@ def dung(ds, kb, tam, preview=False, output=None):
         c["nen_img"] = nen.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.1))
         c["nen_mo"] = nen.resize((RONG, CAO), Image.LANCZOS).filter(ImageFilter.GaussianBlur(9))
         c["nen_mo"] = Image.blend(Image.new("RGB", (RONG, CAO)), c["nen_mo"], 0.55)
+        # bản đồ độ sâu (kho/do_sau) → hiệu ứng nhiều lớp: máy lia thì cảnh xa trượt chậm, cảnh gần trượt nhanh
+        c["pl"] = None
+        p_ds = os.path.join(os.path.dirname(THU_MUC), "kho", "do_sau", os.path.basename(bc["anh"]))
+        if os.path.exists(p_ds):
+            d_ = np.asarray(Image.open(p_ds).convert("L").resize((W, H), Image.BILINEAR), np.float32) / 255
+            hang = int(min(H - 1, theo_vi_tri(bc["chan"], 0.5)[0] * H)) if bc.get("chan") is not None else int(H * 0.9)
+            d_ref = float(np.median(d_[hang]))
+            c["pl"] = ((d_ - d_ref) * DO_SAU_PL).astype(np.float32)
+            c["nen_arr"] = np.asarray(c["nen_img"].convert("RGB"))
         c["tien_canh"] = None
         if bc.get("tien_canh"):
             mk = Image.new("L", (W, H), 0)
@@ -359,7 +386,8 @@ def dung(ds, kb, tam, preview=False, output=None):
             if isinstance(ds_vung[0][0], (int, float)): ds_vung = [ds_vung]   # một vùng hoặc nhiều vùng
             for vung in ds_vung:
                 ImageDraw.Draw(mk).polygon([(x * W, y * H) for x, y in vung], fill=255)
-            tc_ = c["nen_img"].convert("RGBA"); tc_.putalpha(mk.filter(ImageFilter.GaussianBlur(1.5))); c["tien_canh"] = tc_
+            mk = mk.filter(ImageFilter.GaussianBlur(1.5)); c["tc_mask"] = np.asarray(mk)
+            tc_ = c["nen_img"].convert("RGBA"); tc_.putalpha(mk); c["tien_canh"] = tc_
         cao_nv = bc["cao_nv"] * H
         c["cao_nv"] = cao_nv
         # trạng thái nhân vật theo thời gian
@@ -476,7 +504,12 @@ def dung(ds, kb, tam, preview=False, output=None):
             W, bc, cao_nv = c["W"], c["bc"], c["cao_nv"]
             tc, dai_canh = tt - c["t0"], c["t1"] - c["t0"]
             loi = next((l for l in c["loi"] if l["t0"] <= tt < l["t1"] + NGHI), None)
-            the_gioi = c["nen_img"].copy()
+            c["tien_canh_hien"] = c["tien_canh"]
+            if c["pl"] is not None and cam is not None and canh_truoc is c and abs(cam[0] - c["cam0"]) >= 1:
+                the_gioi = nen_nhieu_lop(c, int(round(cam[0] - c["cam0"])))
+                if c["tien_canh_hien"] is None: c["tien_canh_hien"] = c["tien_canh"]
+            else:
+                the_gioi = c["nen_img"].copy()
             vi_tri = {}; mat_shot = None
             def do_sau(item):
                 _, n = item
@@ -537,7 +570,7 @@ def dung(ds, kb, tam, preview=False, output=None):
                             dr.arc(hop, *goc_a, fill=(20, 20, 20, 210), width=max(3, int(cnv * 0.013)))
                             dr.arc(hop, *goc_a, fill=(255, 255, 255, 240), width=max(1, int(cnv * 0.0065)))
                 vi_tri[ten] = (cx, chan_y, cnv)
-            if c["tien_canh"] is not None: the_gioi.paste(c["tien_canh"], (0, 0), c["tien_canh"])
+            if c["tien_canh_hien"] is not None: the_gioi.paste(c["tien_canh_hien"], (0, 0), c["tien_canh_hien"])
 
             # máy quay
             can = None
@@ -583,7 +616,9 @@ def dung(ds, kb, tam, preview=False, output=None):
                     kh *= 1 - 0.07 * min(1.0, (tt - a - 6) / 5)
             # máy cầm tay: trôi rất nhẹ
             mx += math.sin(tt * 0.71) * kh * 0.003; my += math.sin(tt * 0.53 + 1.3) * kh * 0.002
-            if cam is None or canh_truoc is not c or cat: cam = [mx, my, kh]
+            if cam is None or canh_truoc is not c or cat:
+                if canh_truoc is not c: c["cam0"] = mx
+                cam = [mx, my, kh]
             else:
                 k_ = 1 - (1 - 0.07) ** (25 / FPS); cam = [cam[0] + (mx - cam[0]) * k_, cam[1] + (my - cam[1]) * k_, cam[2] + (kh - cam[2]) * k_]
             canh_truoc = c
