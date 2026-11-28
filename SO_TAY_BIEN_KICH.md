@@ -100,6 +100,9 @@ Quy tắc:
 - `mặt lạnh`: CẬN khuôn mặt lạnh
 - `mặt giận`: CẬN khuôn mặt giận
 - `mặt hiền`: CẬN khuôn mặt cười hiền
+- `hien_34_nghe`: 
+- 🗣 `hien_34_ngoi`: 
+- 🗣 `hien_34_noi`: 
 - `hien_bang_dung_1`: Đứng nghiêng 3/4 sang phải, mặt hiền
 - `hien_bang_dung_2`: Đứng nghiêng 3/4 sang trái, mặt hiền
 - `hien_bang_dung_3`: Đi bộ nhìn nghiêng sang phải, chân PHẢI bước lên trước
@@ -124,6 +127,7 @@ Quy tắc:
 - `hien_bang_ngoi_4`: Ngồi tay chống cằm suy nghĩ
 - `hien_bang_ngoi_5`: Ngồi cầm chén trà
 - `hien_bang_ngoi_6`: Ngồi xổm trên vỉa hè
+- 🗣 `hien_ngoi_ghe`: 
 - `hien_them_1`: Ngồi bệt dưới đất, hai tay ôm đầu, buồn bã
 - `hien_them_2`: Đứng cầm một tờ giấy đọc, mặt nghiêm
 - `hien_them_3`: Đứng giơ cao chiếc điện thoại như sắp ném xuống đất, mặt giận
@@ -135,6 +139,8 @@ Quy tắc:
 - 🗣 `đứng`: đứng nghiêng 3/4 sang trái, tay đút túi, cười nhếch mép
 - 🗣 `thường`: đứng chính diện tay đút túi
 - `mặt cười`: CẬN khuôn mặt cười nhếch mép
+- `kela_34_nghe`: 
+- 🗣 `kela_34_noi`: 
 - `kela_bang_1`: Đứng nghiêng 3/4 sang trái, tay đút túi, cười nhếch mép
 - `kela_bang_2`: Đứng nghiêng 3/4 sang phải
 - `kela_bang_3`: Đi bộ nhìn nghiêng sang trái, chân PHẢI bước trước
@@ -152,6 +158,8 @@ Quy tắc:
 - 🗣 `kela_them_3`: Ngồi ghế uống trà, cười cợt nhả, nhìn nghiêng 3/4 sang phải
 
 ### Lan
+- `lan_34_nghe`: 
+- 🗣 `lan_34_noi`: 
 - `lan_bang_1`: Đứng nghiêng 3/4 sang phải
 - 🗣 `lan_bang_2`: Đứng nghiêng 3/4 sang trái
 - `lan_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -165,6 +173,8 @@ Quy tắc:
 - (dáng mặc định khi vào cảnh: `lan_tao`)
 
 ### Bố
+- `bo_34_nghe`: 
+- 🗣 `bo_34_noi`: 
 - `bo_bang_1`: Đứng nghiêng 3/4 sang phải
 - `bo_bang_2`: Đứng nghiêng 3/4 sang trái
 - `bo_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -178,6 +188,8 @@ Quy tắc:
 - (dáng mặc định khi vào cảnh: `bo_tao`)
 
 ### Mẹ
+- `me_34_nghe`: 
+- 🗣 `me_34_noi`: 
 - `me_bang_1`: Đứng nghiêng 3/4 sang phải
 - `me_bang_2`: Đứng nghiêng 3/4 sang trái
 - `me_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -191,6 +203,8 @@ Quy tắc:
 - (dáng mặc định khi vào cảnh: `me_tao`)
 
 ### Đàn em (Tuấn)
+- `danem_34_nghe`: 
+- 🗣 `danem_34_noi`: 
 - `danem_bang_1`: Đứng nghiêng 3/4 sang phải
 - `danem_bang_2`: Đứng nghiêng 3/4 sang trái
 - `danem_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -204,6 +218,8 @@ Quy tắc:
 - (dáng mặc định khi vào cảnh: `danem_tao`)
 
 ### Tùng
+- `tung_34_nghe`: 
+- 🗣 `tung_34_noi`: 
 - `tung_bang_1`: Đứng nghiêng 3/4 sang phải
 - `tung_bang_2`: Đứng nghiêng 3/4 sang trái
 - `tung_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -217,6 +233,8 @@ Quy tắc:
 - (dáng mặc định khi vào cảnh: `tung_tao`)
 
 ### Anh Tâm
+- `tam_34_nghe`: 
+- 🗣 `tam_34_noi`: 
 - 🗣 `tam_bang_1`: Đứng nghiêng 3/4 sang phải
 - `tam_bang_2`: Đứng nghiêng 3/4 sang trái
 - `tam_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -227,6 +245,8 @@ Quy tắc:
 - (dáng mặc định khi vào cảnh: `tam_tao`)
 
 ### Thiếu tá Minh
+- `minh_34_nghe`: 
+- 🗣 `minh_34_noi`: 
 - 🗣 `minh_bang_1`: Đứng nghiêng 3/4 sang phải
 - `minh_bang_2`: Đứng nghiêng 3/4 sang trái
 - `minh_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -237,6 +257,8 @@ Quy tắc:
 - (dáng mặc định khi vào cảnh: `minh_tao`)
 
 ### Ngọc
+- `ngoc_34_nghe`: 
+- 🗣 `ngoc_34_noi`: 
 - 🗣 `ngoc_bang_1`: Đứng nghiêng 3/4 sang phải
 - `ngoc_bang_2`: Đứng nghiêng 3/4 sang trái
 - `ngoc_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -247,6 +269,8 @@ Quy tắc:
 - (dáng mặc định khi vào cảnh: `ngoc_tao`)
 
 ### Hiền trẻ
+- `hientre_34_nghe`: 
+- 🗣 `hientre_34_noi`: 
 - `hientre_bang_1`: Đứng nghiêng 3/4 sang phải
 - `hientre_bang_2`: Đứng nghiêng 3/4 sang trái
 - `hientre_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước

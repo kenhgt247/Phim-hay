@@ -1,6 +1,8 @@
 {
  "tu_the": {
   "bo": [
+   "bo_34_nghe",
+   "bo_34_noi",
    "bo_bang_1",
    "bo_bang_2",
    "bo_bang_3",
@@ -13,6 +15,8 @@
    "bo_them_3"
   ],
   "danem": [
+   "danem_34_nghe",
+   "danem_34_noi",
    "danem_bang_1",
    "danem_bang_2",
    "danem_bang_3",
@@ -25,6 +29,9 @@
    "danem_them_3"
   ],
   "hien": [
+   "hien_34_nghe",
+   "hien_34_ngoi",
+   "hien_34_noi",
    "hien_bang_dung_1",
    "hien_bang_dung_2",
    "hien_bang_dung_3",
@@ -49,6 +56,7 @@
    "hien_bang_ngoi_4",
    "hien_bang_ngoi_5",
    "hien_bang_ngoi_6",
+   "hien_ngoi_ghe",
    "hien_them_1",
    "hien_them_2",
    "hien_them_3",
@@ -57,6 +65,8 @@
    "hien_them_6"
   ],
   "hientre": [
+   "hientre_34_nghe",
+   "hientre_34_noi",
    "hientre_bang_1",
    "hientre_bang_2",
    "hientre_bang_3",
@@ -66,6 +76,8 @@
    "hientre_tao"
   ],
   "kela": [
+   "kela_34_nghe",
+   "kela_34_noi",
    "kela_bang_1",
    "kela_bang_2",
    "kela_bang_3",
@@ -83,6 +95,8 @@
    "kela_them_3"
   ],
   "lan": [
+   "lan_34_nghe",
+   "lan_34_noi",
    "lan_bang_1",
    "lan_bang_2",
    "lan_bang_3",
@@ -95,6 +109,8 @@
    "lan_them_3"
   ],
   "me": [
+   "me_34_nghe",
+   "me_34_noi",
    "me_bang_1",
    "me_bang_2",
    "me_bang_3",
@@ -107,6 +123,8 @@
    "me_them_3"
   ],
   "minh": [
+   "minh_34_nghe",
+   "minh_34_noi",
    "minh_bang_1",
    "minh_bang_2",
    "minh_bang_3",
@@ -116,6 +134,8 @@
    "minh_tao"
   ],
   "ngoc": [
+   "ngoc_34_nghe",
+   "ngoc_34_noi",
    "ngoc_bang_1",
    "ngoc_bang_2",
    "ngoc_bang_3",
@@ -125,6 +145,8 @@
    "ngoc_tao"
   ],
   "tam": [
+   "tam_34_nghe",
+   "tam_34_noi",
    "tam_bang_1",
    "tam_bang_2",
    "tam_bang_3",
@@ -134,6 +156,8 @@
    "tam_tao"
   ],
   "tung": [
+   "tung_34_nghe",
+   "tung_34_noi",
    "tung_bang_1",
    "tung_bang_2",
    "tung_bang_3",
