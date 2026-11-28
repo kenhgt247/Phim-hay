@@ -312,6 +312,36 @@ def nen_nhieu_lop(c, dx):
     c["tien_canh_hien"] = tc
     return out.copy()
 
+# ---------------- hình miệng theo âm (Rhubarb Lip Sync, 6 hình chuẩn A–F + X nghỉ) ----------------
+RHUBARB = os.environ.get("RHUBARB") or None
+def hinh_mieng(wav):
+    """Trả về [(bắt đầu, kết thúc, hình)]; lưu kết quả cạnh file giọng để lần sau khỏi tính lại."""
+    if not RHUBARB or not os.path.exists(RHUBARB): return None
+    js = wav + ".mieng.json"
+    if not os.path.exists(js):
+        r = subprocess.run([RHUBARB, "-q", "-r", "phonetic", "-f", "json", "--extendedShapes", "GHX", "-o", js, wav],
+                           capture_output=True, text=True)
+        if r.returncode != 0 or not os.path.exists(js):
+            print("Rhubarb lỗi:", r.stderr[-300:], flush=True); return None
+    import json
+    try: return [(m["start"], m["end"], m["value"]) for m in json.load(open(js, encoding="utf-8"))["mouthCues"]]
+    except (OSError, ValueError, KeyError): return None
+
+MUC_CUA_HINH = {"X": 0, "A": 0, "B": 1, "F": 1, "G": 1, "C": 1, "E": 1, "H": 1, "D": 2}
+HINH_GAN = {"G": "B", "H": "C", "X": None, "A": None}   # hình mở rộng → hình cơ bản đã vẽ
+def hinh_tai(loi, k):
+    for a, b, v in loi.get("viseme") or []:
+        if a <= k < b: return v
+    return "X"
+
+def mat_noi(mat, hinh):
+    """Ảnh cận mặt với hình miệng tương ứng (nếu đã vẽ), không có thì dùng ảnh gốc."""
+    hinh = HINH_GAN.get(hinh, hinh)
+    if not hinh: return mat
+    ten = mat[:-4] + "_m" + hinh + ".png"
+    try: tim_file(ten); return ten
+    except FileNotFoundError: return mat
+
 import functools
 @functools.lru_cache(None)
 def bong(rong, cao):
@@ -420,6 +450,9 @@ def dung(ds, kb, tam, preview=False, output=None):
                 rms = np.array([np.sqrt((d[i:i + cs] ** 2).mean() + 1e-12) for i in range(0, len(d), cs)])
                 l["mieng"] = rms > max(0.05, rms.max() * 0.18)
                 l["muc_mieng"] = chuyen_dong.muc_mieng(rms)
+                l["viseme"] = hinh_mieng(l["wav"])
+                if l["viseme"]:   # mức mở miệng theo hình âm thay cho độ to
+                    l["muc_mieng"] = np.array([MUC_CUA_HINH.get(hinh_tai(l, i / FPS), 1) for i in range(len(rms))], np.uint8)
             elif im_lang(l["noi"]): dai = 1.6
             else: dai = len(chu_phu_de(l["noi"]).split()) * GIAY_MOI_TIENG + 0.3
             l["t1"] = t + dai
@@ -530,7 +563,15 @@ def dung(ds, kb, tam, preview=False, output=None):
                 co_tt = 1.0
                 tte = tu_the_cua(cf, tu_the)
                 if dang_di is None and isinstance(tte, dict):
-                    mat_shot = tte["mat"]; continue
+                    mat_shot = tte["mat"]
+                    if loi and loi["ai"] == ten and loi["t0"] <= tt < loi["t1"] and not im_lang(loi["noi"]):
+                        k = tt - loi["t0"]
+                        if loi.get("viseme"): mat_shot = mat_noi(mat_shot, hinh_tai(loi, k))
+                        elif "muc_mieng" in loi:
+                            m = loi["muc_mieng"]; mu = int(m[min(int(k * FPS), len(m) - 1)])
+                            mat_shot = mat_noi(mat_shot, {0: "X", 1: "C", 2: "D"}[mu])
+                        else: mat_shot = mat_noi(mat_shot, "XCDC"[int(k * 8) % 4])
+                    continue
                 if dang_di is not None:
                     f_, lat = chuyen_dong.frame_di(ten, cf["đi"], cf["huong_di"], huong, dang_di, NHIP_BUOC)
                     co_tt = 0.97

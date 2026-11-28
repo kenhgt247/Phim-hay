@@ -45,6 +45,23 @@ jobs:
           path: phan_mem/_cache_giong
           key: speech-v1-${{ runner.os }}-${{ github.run_id }}
           restore-keys: speech-v1-${{ runner.os }}-
+      - uses: actions/cache@v4
+        if: ${{ !inputs.preview }}
+        with:
+          path: ~/rhubarb
+          key: rhubarb-1.14.0
+      - name: Cài Rhubarb Lip Sync (hình miệng theo âm)
+        if: ${{ !inputs.preview }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -d ~/rhubarb ]; then
+            for i in 1 2 3; do curl -fsSL -o /tmp/rh.zip https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip && break; sleep 5; done
+            mkdir -p ~/rhubarb && unzip -q /tmp/rh.zip -d ~/rhubarb
+          fi
+          exe=$(find ~/rhubarb -type f -name rhubarb | head -1)
+          chmod +x "$exe"; "$exe" --version
+          echo "RHUBARB=$exe" >> "$GITHUB_ENV"
       - name: Kiểm tra và dựng phim
         env:
           KICH_BAN: ${{ inputs.kich_ban }}
