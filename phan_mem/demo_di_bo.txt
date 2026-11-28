@@ -1,0 +1,22 @@
+# Demo dáng đi bộ mới của Hiền (không thay phim chính).
+[Cảnh: pho_dem | Hiền 22]
+* Nhạc: ấm áp
+* Máy quay: trung
+Dẫn chuyện: Hiền đi bộ dọc con phố đêm.
+* Hiền: đi tới 70
+Dẫn chuyện: Anh bước thong thả, không vội vàng.
+Dẫn chuyện: Rồi anh quay lại phía trung tâm.
+* Hiền: đi tới 30
+Dẫn chuyện: Bước chân đều, lưng thẳng.
+
+[Cảnh: van_phong | Hiền 15]
+* Máy quay: toàn
+Dẫn chuyện: Sáng hôm sau, Hiền bước vào văn phòng.
+* Hiền: đi tới 60
+Dẫn chuyện: Anh đi về phía bàn làm việc.
+
+[Cảnh: bo_ke | Hiền 20]
+* Máy quay: xa
+Dẫn chuyện: Bờ kè buổi tối.
+* Hiền: đi tới 75
+Dẫn chuyện: Hiền đi chậm dọc bờ sông, nhìn ra mặt nước.

@@ -239,7 +239,10 @@ def tach_nen(f):
     if f in _cache: return _cache[f]
     path = tim_file(f); goc = Image.open(path)
     if goc.mode == "RGBA" and np.asarray(goc)[..., 3].min() < 10:
-        _cache[f] = goc if chuyen_dong.la_frame(f) else goc.crop(goc.getbbox()); return _cache[f]
+        if chuyen_dong.la_frame(f):
+            _cache[f] = chuyen_dong.chuan_hoa_di(goc.convert("RGBA"), f) if "_walk_" in f else goc
+        else: _cache[f] = goc.crop(goc.getbbox())
+        return _cache[f]
     im = goc.convert("RGB"); a = np.asarray(im).astype(np.int16)
     trang = (a.min(2) > 232) & ((a.max(2) - a.min(2)) < 18)
     nhan, _ = ndimage.label(trang)

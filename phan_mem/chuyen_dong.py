@@ -34,6 +34,28 @@ def frames(ten, kieu):
         return []
     return fs
 
+NHUN_DI = (0.0, -0.010, 0.0, 0.008, 0.0, -0.010, 0.0, 0.008)  # tiếp đất, hạ, lướt, nâng (tỷ lệ chiều cao)
+
+def chuan_hoa_di(im, ten_file):
+    """Căn frame đi bộ: thân người luôn ở giữa khung (không xô tới lui),
+    cùng chiều cao, chỉ nhấp nhô nhẹ theo nhịp bước (≤1%)."""
+    try: i = int(ten_file.rsplit("_", 1)[1].split(".")[0]) % 8
+    except (ValueError, IndexError): return im
+    a = np.asarray(im)[..., 3] > 20
+    ys, xs = np.nonzero(a)
+    if len(ys) == 0: return im
+    top, bot = ys.min(), ys.max(); h = bot - top + 1
+    band = a[top + int(h * .22): top + int(h * .40)]
+    cols = np.nonzero(band.any(0))[0]
+    cx = (cols.min() + cols.max()) / 2 if len(cols) else im.width / 2
+    H, W = im.height, im.width
+    muc_tieu = H * 0.97 * (1 + NHUN_DI[i])
+    k = muc_tieu / h
+    body = im.crop((0, top, W, bot + 1)).resize((max(1, round(W * k)), max(1, round(h * k))), Image.Resampling.LANCZOS)
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    out.alpha_composite(body, (round(W / 2 - cx * k), H - body.height))
+    return out
+
 CHU_KY_DI = 1.10  # giây cho 2 bước (8 frame) = 2 × NHIP_BUOC, khớp TOC_DO_DI để chân không trượt
 
 def frame_di(ten, cu, huong_cu, huong, t, nhip):
