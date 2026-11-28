@@ -72,7 +72,7 @@ Quy tắc:
     out.append("\n## NHÂN VẬT VÀ TƯ THẾ CÓ SẴN\n🗣 = tư thế nói được (miệng mấp máy). Không có 🗣 = chỉ để diễn, không nói.\n")
     nhom = {}
     for ten in sorted(co_hinh):
-        if ten.endswith("_mo"): continue
+        if ten.endswith("_mo") or __import__("re").search(r"_m[A-H]$", ten): continue
         nhom.setdefault(ten.split("_")[0], []).append(ten)
     for ma, ten_nv in TEN_NV.items():
         out.append(f"\n### {ten_nv}")

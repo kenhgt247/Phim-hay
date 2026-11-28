@@ -248,3 +248,49 @@ Giữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn
 
 ## nen_bo_ke_ngang | mẫu: | loại: nền
 {NEN} Bờ kè sông ban đêm, nhìn NGANG thẳng từ phía trước như sân khấu: con đường bê tông lát dọc bờ sông chạy NGANG suốt từ mép trái sang mép phải khung hình, chiếm khoảng một phần ba dưới cùng bức tranh, mặt đường phẳng, rộng, không có gì chắn. Ngay phía sau con đường là lan can sắt cũ hoen gỉ chạy ngang song song với mép dưới khung hình; sau lan can là mặt sông tối có ánh đèn vàng phản chiếu lấp lánh, cây cầu xa xa và thành phố ở đường chân trời, trời nhiều mây. Một cột đèn đường ánh vàng đứng sau lan can ở bên trái, biển xanh "ĐƯỜNG BỜ KÈ" trên cột, biển đỏ trắng "KHU VỰC NGUY HIỂM CẤM LẠI GẦN" treo trên lan can. Vài bụi cỏ dại sát chân lan can. Không có người, không có xe. Con đường KHÔNG chạy vào chiều sâu, không có điểm tụ phối cảnh ở giữa.
+
+# ===== HÌNH MIỆNG (lip sync 6 hình chuẩn) cho cận mặt Hiền: A = ảnh gốc ngậm miệng =====
+## hien_bang_mat_1_mB | mẫu: hien_bang_mat_1 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé rất nhẹ, hai hàm răng gần khép lại, như đang nói phụ âm "t", "đ", "s". Không thay đổi gì khác.
+
+## hien_bang_mat_1_mC | mẫu: hien_bang_mat_1 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng mở vừa phải, thấy hàng răng trên, khóe miệng hơi kéo ngang, như đang nói "e", "ê". Không thay đổi gì khác.
+
+## hien_bang_mat_1_mD | mẫu: hien_bang_mat_1 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng mở to tự nhiên, thấy lưỡi và răng trên, như đang nói chữ "a". Không thay đổi gì khác.
+
+## hien_bang_mat_1_mE | mẫu: hien_bang_mat_1 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: môi tròn lại, miệng mở vừa thành hình chữ O, như đang nói "o", "ô". Không thay đổi gì khác.
+
+## hien_bang_mat_1_mF | mẫu: hien_bang_mat_1 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: môi chu lại tròn và nhỏ, chỉ hở một khe nhỏ, như đang nói "u", "ư". Không thay đổi gì khác.
+
+## hien_bang_mat_2_mB | mẫu: hien_bang_mat_2 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé rất nhẹ, hai hàm răng gần khép lại, như đang nói phụ âm "t", "đ", "s". Không thay đổi gì khác.
+
+## hien_bang_mat_2_mC | mẫu: hien_bang_mat_2 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng mở vừa phải, thấy hàng răng trên, khóe miệng hơi kéo ngang, như đang nói "e", "ê". Không thay đổi gì khác.
+
+## hien_bang_mat_2_mD | mẫu: hien_bang_mat_2 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng mở to tự nhiên, thấy lưỡi và răng trên, như đang nói chữ "a". Không thay đổi gì khác.
+
+## hien_bang_mat_2_mE | mẫu: hien_bang_mat_2 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: môi tròn lại, miệng mở vừa thành hình chữ O, như đang nói "o", "ô". Không thay đổi gì khác.
+
+## hien_bang_mat_2_mF | mẫu: hien_bang_mat_2 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: môi chu lại tròn và nhỏ, chỉ hở một khe nhỏ, như đang nói "u", "ư". Không thay đổi gì khác.
+
+## hien_bang_mat_3_mB | mẫu: hien_bang_mat_3 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé rất nhẹ, hai hàm răng gần khép lại, như đang nói phụ âm "t", "đ", "s". Không thay đổi gì khác.
+
+## hien_bang_mat_3_mC | mẫu: hien_bang_mat_3 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng mở vừa phải, thấy hàng răng trên, khóe miệng hơi kéo ngang, như đang nói "e", "ê". Không thay đổi gì khác.
+
+## hien_bang_mat_3_mD | mẫu: hien_bang_mat_3 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng mở to tự nhiên, thấy lưỡi và răng trên, như đang nói chữ "a". Không thay đổi gì khác.
+
+## hien_bang_mat_3_mE | mẫu: hien_bang_mat_3 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: môi tròn lại, miệng mở vừa thành hình chữ O, như đang nói "o", "ô". Không thay đổi gì khác.
+
+## hien_bang_mat_3_mF | mẫu: hien_bang_mat_3 | loại: mặt
+Giữ nguyên hoàn toàn ảnh mẫu: cùng khuôn mặt, tóc, quần áo, ánh mắt, lông mày, biểu cảm, ánh sáng, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: môi chu lại tròn và nhỏ, chỉ hở một khe nhỏ, như đang nói "u", "ư". Không thay đổi gì khác.
