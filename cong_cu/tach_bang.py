@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Tách bảng tư thế trong kho/goc/ thành từng hình riêng (nền trong suốt) vào kho/tach/.
 Hình loại 'đơn' được xóa nền, loại 'nền' giữ nguyên. Tạo thêm kho/xem_truoc.png để xem nhanh cả kho."""
-import os, sys
+import os, sys, re
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -42,7 +42,51 @@ def tach(im, hang=2, cot=3):
             if bb: ket.append(h.crop(bb))
     return ket
 
+def ghep_mieng(ten):
+    """Hình miệng X_mB..F: chỉ lấy vùng miệng dán lên mặt gốc X để mặt không xê dịch khi đổi hình."""
+    goc_p, moi_p = os.path.join(TACH, ten[:-3] + ".png"), os.path.join(TACH, ten + ".png")
+    if not os.path.exists(goc_p): return
+    bi, vi = Image.open(goc_p).convert("RGBA"), Image.open(moi_p).convert("RGBA")
+    if vi.size != bi.size: vi = vi.resize(bi.size, Image.LANCZOS)
+    b, v = np.asarray(bi).astype(float), np.asarray(vi).astype(float); H, W = b.shape[:2]
+    d = np.abs(b[..., :3] - v[..., :3]).mean(2)
+    y0, y1, x0, x1 = int(H * .45), int(H * .78), int(W * .3), int(W * .7)
+    ys, xs = np.nonzero(d[y0:y1, x0:x1] > 35)
+    if len(ys) < 20: return
+    cy, cx = y0 + np.median(ys), x0 + np.median(xs)
+    hy = min((ys.max() - ys.min()) / 2 + H * .04, H * .12); hx = min((xs.max() - xs.min()) / 2 + W * .05, W * .14)
+    mk = Image.new("L", (W, H), 0); ImageDraw.Draw(mk).ellipse((cx - hx, cy - hy, cx + hx, cy + hy), fill=255)
+    out = bi.copy(); out.paste(vi, (0, 0), mk.filter(ImageFilter.GaussianBlur(W * .012))); out.save(moi_p)
+    print(f"- {ten}: đã ghép vùng miệng lên mặt gốc")
+
+def lat(ten):
+    for thu_muc in (TACH, KHO_GOC):
+        p = os.path.join(thu_muc, ten + ".png")
+        if os.path.exists(p): Image.open(p).transpose(Image.FLIP_LEFT_RIGHT).save(p)
+
+def chinh_huong(ma):
+    """Hình xoay 3/4 phải quay sang PHẢI (phần mềm tự lật khi cần quay trái)."""
+    noi = os.path.join(TACH, ma + "_34_noi.png")
+    if os.path.exists(noi):
+        from ve_kho import hoi_huong
+        h = hoi_huong(noi)
+        print(f"- {ma}_34_noi: Gemini thấy quay {'phải' if h == 'phai' else 'trái' if h == 'trai' else '(không rõ)'}")
+        if h == "trai":
+            lat(ma + "_34_noi"); lat(ma + "_34_noi_mo")
+    nghe = os.path.join(TACH, ma + "_34_nghe.png")
+    if os.path.exists(nghe):
+        from ve_kho import hoi_huong
+        h = hoi_huong(nghe)
+        print(f"- {ma}_34_nghe: Gemini thấy quay {'phải' if h == 'phai' else 'trái' if h == 'trai' else '(không rõ)'}")
+        if h == "trai": lat(ma + "_34_nghe")
+
+def hau_ky(moi):
+    for ten in moi:
+        if re.search(r"_m[B-H]$", ten): ghep_mieng(ten)
+    for ma in {t.split("_34_")[0] for t in moi if "_34_" in t}: chinh_huong(ma)
+
 def main():
+    moi = []
     ds = {h["ten"]: h for h in doc_danh_sach()}
     for f in sorted(os.listdir(KHO_GOC)):
         if not f.endswith(".png"): continue
@@ -57,6 +101,8 @@ def main():
             dt = ndimage.sum(vat, nhan, range(1, n + 1))
             a[..., 3] = (a[..., 3] * np.isin(nhan, [i + 1 for i in range(n) if dt[i] > dt.max() * 0.08])).astype(np.uint8)
         r = Image.fromarray(a, "RGBA"); r.crop(r.getbbox()).save(dau); print(f"- {ten}: đã xóa nền")
+        moi.append(ten)
+    hau_ky(moi)
     # ảnh xem trước cả kho
     hinh = sorted(f for f in os.listdir(TACH) if f.endswith(".png"))
     if hinh:

@@ -1,7 +1,7 @@
 name: Tạo độ sâu ảnh nền
 on:
   push:
-    branches: [phim-hay-2.0]
+    branches: [main]
     paths: [cong_cu/do_sau.py, .github/workflows/do-sau.yml]
   workflow_dispatch:
 permissions:

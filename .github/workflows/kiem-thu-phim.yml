@@ -22,7 +22,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Kiểm tra toàn bộ kịch bản
         run: |
-          for kb in phan_mem/kich_ban_tap*.txt; do
+          for kb in du_an/*/kich_ban/*.txt; do
             python phan_mem/lam_phim.py "$kb" --check
           done
       - name: Render mẫu 360p

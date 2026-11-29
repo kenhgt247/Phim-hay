@@ -61,8 +61,9 @@ Quy tắc:
 - Sau mỗi câu `(cận)` nên có `* Máy quay: xa`.
 - Chỉ dùng ĐÚNG tên bối cảnh và tên tư thế trong danh sách. Không tự đặt tên mới.
 - Mỗi câu thoại ngắn, tối đa khoảng 25 chữ. Câu dài thì tách làm hai dòng.
-- Độ dài 3 phút: khoảng 650–750 chữ lời nói, 5–6 cảnh, 45–60 dòng lời.
+- Độ dài 6 phút: khoảng 1100–1300 chữ lời nói, 5–7 cảnh.
 - Trả lời bằng MỘT khối code chứa toàn bộ kịch bản, dòng đầu là `# TẬP n – TÊN TẬP`.
+- Không cần ghi lệnh `* Máy quay` – phần mềm tự chọn góc máy như đạo diễn (toàn cảnh mở đầu, cận người nói, đẩy máy khi có biến). Chỉ ghi khi muốn một góc đặc biệt: `toàn`, `trung`, `cận`, `đặc tả`, `tiến`, `lùi`, `xa`.
 
 ## BỐI CẢNH CÓ SẴN (dùng đúng tên)
 
@@ -85,11 +86,12 @@ Quy tắc:
 - `xuong_dai_loan`: Xưởng sản xuất ở Đài Loan, máy móc công nghiệp, biển chữ Hán trên tường, ánh đèn huỳnh quang, không khí ngột ngạt.
 - `xuong_nhat`: Xưởng nhà máy ở Nhật Bản, dây chuyền sản xuất, ánh đèn trắng, không khí mệt mỏi.
 
-## NHÂN VẬT VÀ TƯ THẾ CÓ SẴN
+## DIỄN VIÊN CỦA PHIM VÀ TƯ THẾ CÓ SẴN
 🗣 = tư thế nói được (miệng mấp máy). Không có 🗣 = chỉ để diễn, không nói.
+Trong cảnh có hai người trở lên, nhân vật ở dáng đứng thường sẽ TỰ quay về phía nhau khi nói chuyện; không cần ghi.
 
 
-### Hiền
+### Hiền – người đàn ông Việt Nam khoảng 35 tuổi, tóc đen gọn, áo sơ mi xanh nhạt, quần tây, hiền lành
 - 🗣 `hiền`: đứng chính diện, tay cầm điện thoại, mặt hiền
 - 🗣 `lạnh`: đứng chính diện, cầm điện thoại, mặt lạnh
 - 🗣 `nghe`: áp điện thoại lên tai, mặt hiền
@@ -100,9 +102,6 @@ Quy tắc:
 - `mặt lạnh`: CẬN khuôn mặt lạnh
 - `mặt giận`: CẬN khuôn mặt giận
 - `mặt hiền`: CẬN khuôn mặt cười hiền
-- `hien_34_nghe`: 
-- 🗣 `hien_34_ngoi`: 
-- 🗣 `hien_34_noi`: 
 - `hien_bang_dung_1`: Đứng nghiêng 3/4 sang phải, mặt hiền
 - `hien_bang_dung_2`: Đứng nghiêng 3/4 sang trái, mặt hiền
 - `hien_bang_dung_3`: Đi bộ nhìn nghiêng sang phải, chân PHẢI bước lên trước
@@ -135,12 +134,10 @@ Quy tắc:
 - 🗣 `hien_them_5`: Đứng mỉm cười hiền, hai tay đút túi quần
 - `hien_them_6`: Ngồi xếp bằng trên chiếu cầm bát đũa ăn cơm
 
-### Kẻ lạ (Hắc)
+### Kẻ lạ (còn gọi: Hắc) – người đàn ông khoảng 40 tuổi, da ngăm, áo sơ mi hoa, dây chuyền vàng, cười nhếch mép
 - 🗣 `đứng`: đứng nghiêng 3/4 sang trái, tay đút túi, cười nhếch mép
 - 🗣 `thường`: đứng chính diện tay đút túi
 - `mặt cười`: CẬN khuôn mặt cười nhếch mép
-- `kela_34_nghe`: 
-- 🗣 `kela_34_noi`: 
 - `kela_bang_1`: Đứng nghiêng 3/4 sang trái, tay đút túi, cười nhếch mép
 - `kela_bang_2`: Đứng nghiêng 3/4 sang phải
 - `kela_bang_3`: Đi bộ nhìn nghiêng sang trái, chân PHẢI bước trước
@@ -157,9 +154,7 @@ Quy tắc:
 - `kela_them_2`: Đứng hai tay bị còng phía trước, cúi đầu
 - 🗣 `kela_them_3`: Ngồi ghế uống trà, cười cợt nhả, nhìn nghiêng 3/4 sang phải
 
-### Lan
-- `lan_34_nghe`: 
-- 🗣 `lan_34_noi`: 
+### Lan – người phụ nữ Việt Nam khoảng 32 tuổi, hiền hậu, tóc dài buộc thấp, áo sơ mi màu kem, quần tây.
 - `lan_bang_1`: Đứng nghiêng 3/4 sang phải
 - 🗣 `lan_bang_2`: Đứng nghiêng 3/4 sang trái
 - `lan_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -172,9 +167,7 @@ Quy tắc:
 - 🗣 `lan_them_3`: Đứng khoanh tay, mặt giận, nhìn nghiêng 3/4 sang phải
 - (dáng mặc định khi vào cảnh: `lan_tao`)
 
-### Bố
-- `bo_34_nghe`: 
-- 🗣 `bo_34_noi`: 
+### Bố – người đàn ông nông thôn Việt Nam khoảng 62 tuổi, da rám nắng, tóc hoa râm, áo sơ mi bạc màu, quần kaki.
 - `bo_bang_1`: Đứng nghiêng 3/4 sang phải
 - `bo_bang_2`: Đứng nghiêng 3/4 sang trái
 - `bo_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -187,9 +180,7 @@ Quy tắc:
 - `bo_them_3`: Ngồi ghế gỗ rót trà, mỉm cười hiền
 - (dáng mặc định khi vào cảnh: `bo_tao`)
 
-### Mẹ
-- `me_34_nghe`: 
-- 🗣 `me_34_noi`: 
+### Mẹ – người phụ nữ nông thôn Việt Nam khoảng 58 tuổi, tóc búi, áo bà ba nâu, gương mặt phúc hậu.
 - `me_bang_1`: Đứng nghiêng 3/4 sang phải
 - `me_bang_2`: Đứng nghiêng 3/4 sang trái
 - `me_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -202,9 +193,7 @@ Quy tắc:
 - `me_them_3`: Ngồi ghế gỗ, hai tay đặt trên đùi, mặt lo lắng
 - (dáng mặc định khi vào cảnh: `me_tao`)
 
-### Đàn em (Tuấn)
-- `danem_34_nghe`: 
-- 🗣 `danem_34_noi`: 
+### Đàn em (còn gọi: Tuấn) – thanh niên Việt Nam khoảng 28 tuổi, tóc húi cua, áo phông đen, hình xăm ở cánh tay, dáng vạm vỡ, vẻ trung thành.
 - `danem_bang_1`: Đứng nghiêng 3/4 sang phải
 - `danem_bang_2`: Đứng nghiêng 3/4 sang trái
 - `danem_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -217,9 +206,7 @@ Quy tắc:
 - 🗣 `danem_them_3`: Ngồi trên ghế, đầu quấn băng trắng, nói chuyện
 - (dáng mặc định khi vào cảnh: `danem_tao`)
 
-### Tùng
-- `tung_34_nghe`: 
-- 🗣 `tung_34_noi`: 
+### Tùng – đàn ông Việt Nam khoảng 40 tuổi, hơi béo, đầu đinh, dây chuyền vàng to, áo sơ mi đen mở cúc, vẻ hống hách.
 - `tung_bang_1`: Đứng nghiêng 3/4 sang phải
 - `tung_bang_2`: Đứng nghiêng 3/4 sang trái
 - `tung_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -232,9 +219,7 @@ Quy tắc:
 - `tung_them_3`: Đứng khoanh tay, nhìn nghiêng 3/4 sang trái
 - (dáng mặc định khi vào cảnh: `tung_tao`)
 
-### Anh Tâm
-- `tam_34_nghe`: 
-- 🗣 `tam_34_noi`: 
+### Anh Tâm (còn gọi: Tâm) – người đàn ông Việt Nam khoảng 38 tuổi, gầy, da rám nắng, mặc áo bảo hộ thợ điện màu cam đã cũ, gương mặt hiền và khắc khổ.
 - 🗣 `tam_bang_1`: Đứng nghiêng 3/4 sang phải
 - `tam_bang_2`: Đứng nghiêng 3/4 sang trái
 - `tam_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -244,9 +229,7 @@ Quy tắc:
 - 🗣 `tam_tao`: đứng chính diện (dáng mặc định)
 - (dáng mặc định khi vào cảnh: `tam_tao`)
 
-### Thiếu tá Minh
-- `minh_34_nghe`: 
-- 🗣 `minh_34_noi`: 
+### Thiếu tá Minh (còn gọi: Minh) – Thiếu tá công an Việt Nam khoảng 45 tuổi, mặc quân phục công an màu xanh lá có quân hàm, gương mặt điềm đạm, nghiêm nghị.
 - 🗣 `minh_bang_1`: Đứng nghiêng 3/4 sang phải
 - `minh_bang_2`: Đứng nghiêng 3/4 sang trái
 - `minh_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -256,9 +239,7 @@ Quy tắc:
 - 🗣 `minh_tao`: đứng chính diện (dáng mặc định)
 - (dáng mặc định khi vào cảnh: `minh_tao`)
 
-### Ngọc
-- `ngoc_34_nghe`: 
-- 🗣 `ngoc_34_noi`: 
+### Ngọc – nữ sinh Việt Nam 19 tuổi, tóc buộc đuôi ngựa, áo sơ mi trắng, quần tây đen, tay ôm một tập hồ sơ, gương mặt ngây thơ, sáng sủa.
 - 🗣 `ngoc_bang_1`: Đứng nghiêng 3/4 sang phải
 - `ngoc_bang_2`: Đứng nghiêng 3/4 sang trái
 - `ngoc_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -268,9 +249,7 @@ Quy tắc:
 - 🗣 `ngoc_tao`: đứng chính diện (dáng mặc định)
 - (dáng mặc định khi vào cảnh: `ngoc_tao`)
 
-### Hiền trẻ
-- `hientre_34_nghe`: 
-- 🗣 `hientre_34_noi`: 
+### Hiền trẻ – Hiền lúc trẻ khoảng 28 tuổi, áo đồng phục công nhân xưởng màu xám, gầy hơn
 - `hientre_bang_1`: Đứng nghiêng 3/4 sang phải
 - `hientre_bang_2`: Đứng nghiêng 3/4 sang trái
 - `hientre_bang_3`: Đi bộ nhìn nghiêng sang phải, chân trái bước trước
@@ -280,142 +259,161 @@ Quy tắc:
 - 🗣 `hientre_tao`: đứng chính diện (dáng mặc định)
 - (dáng mặc định khi vào cảnh: `hientre_tao`)
 
-## VÍ DỤ: KỊCH BẢN TẬP 2
+Nhân vật chỉ có giọng (không có hình, nói từ ngoài khung): Bống, Chủ xưởng
+
+## VÍ DỤ KỊCH BẢN
 ```
-# TẬP 2 – NGƯỜI TỪ NAGOYA
-# Phim "Hai Mặt" – tập 2/10, khoảng 6 phút.
+# TẬP 1 – HAI CHIẾC ĐIỆN THOẠI
+# Phim "Hai Mặt" – tập 1/10, khoảng 6 phút.
 
-[Cảnh: van_phong | Hiền 23, Hắc 74]
-* Hiền: ngồi lạnh
+[Cảnh: pho_dem | Hiền 28]
+* Nhạc: bí ẩn
+Dẫn chuyện: Truyện dưới đây là hư cấu. Mọi sự trùng hợp chỉ là ngẫu nhiên.
+Dẫn chuyện: Ở cái phường nhỏ ven sông này, ai cũng biết anh Hiền.
+* Hiền: đi tới 45
+Dẫn chuyện: Chủ trung tâm du học Bình Minh. Hiền lành, chăm chỉ, nói năng nhỏ nhẹ, chưa từng to tiếng với ai.
+Dẫn chuyện: Người trong phường hay bảo nhau: muốn cho con đi du học, cứ tìm thầy Hiền. Thầy tận tâm, lại chẳng bao giờ lấy tiền quá tay.
+Dẫn chuyện: Có đứa học trò nhà nghèo, thầy cho nợ phí. Có đứa sang bên kia gặp chuyện, nửa đêm thầy vẫn nghe máy.
+Dẫn chuyện: Năm năm mở trung tâm, chưa ai thấy anh cau mày với ai một lần.
+* Hiền: nghe
+Hiền: Ừ, anh khóa cửa rồi. Em cứ cho con ăn trước đi, anh về ngay.
+Hiền: Bống ngủ chưa em? Bảo con đợi bố, bố mua bánh cho.
+* Hiền: hiền
+Dẫn chuyện: Anh cúp máy. Một ngày làm việc nữa lại trôi qua, bình yên như mọi ngày.
+* Hiền: túi, rung
 * Nhạc: căng thẳng
-Dẫn chuyện: Căn phòng im lặng đến mức nghe rõ tiếng đồng hồ trên tường.
-Hắc: Sao thế? Không nhận ra tôi à? Mười năm rồi, cậu trông chững chạc ra nhiều.
-* Hiền: lạnh
-Hiền: Anh nhầm người rồi. Ở đây chỉ tư vấn du học.
-* Hiền: ngồi lạnh
-* Hắc: kela_bang_6
-Hắc (cận): Nagoya, năm 2016. Xưởng điện tử số bốn. Cậu thanh niên ngày nào cũng làm thêm đến nửa đêm… là cậu đấy.
-* Máy quay: xa
+Dẫn chuyện: Nhưng trong túi quần, chiếc điện thoại thứ hai bắt đầu rung.
+Dẫn chuyện: Chiếc điện thoại mà vợ anh chưa từng nhìn thấy.
+* Hiền: nghe
+Đàn em (điện thoại): Đại ca… thằng Tùng bên kia sông lại khất nợ. Ba tháng rồi đấy anh.
+Đàn em (điện thoại): Nó còn nói với anh em bên đấy… đại ca chỉ là thằng dạy chữ, chẳng làm gì được nó.
 * Hiền: mặt lạnh
-Dẫn chuyện: Hiền không trả lời. Nhưng bàn tay dưới gầm bàn đã nắm chặt lại.
-* Hiền: ngồi lạnh
-* Hắc: đứng
-Dẫn chuyện: Ánh mắt Hắc lướt qua mặt bàn. Dừng lại ở tập hồ sơ cô gái vừa để lại. Ngọc. Mười chín tuổi. Du học Nhật Bản.
-Hắc: Hồ sơ đẹp nhỉ. Con bé này trông thật thà quá.
-* Hắc: mặt cười
-Dẫn chuyện: Hắn cười. Và Hiền bỗng thấy lạnh sống lưng, như mười năm trước.
-
-[Cảnh: xuong_nhat | Hiền trẻ 30, Anh Tâm 52, Hắc 80]
-* Hiệu ứng: chớp
-* Nhạc: buồn
-* Hắc: thường
-Dẫn chuyện: Mười năm trước. Nagoya, Nhật Bản.
-Dẫn chuyện: Hiền hai mươi lăm tuổi, sang Nhật với khoản nợ mấy trăm triệu mà cả nhà phải vay khắp họ hàng.
-Dẫn chuyện: Ngày làm mười hai tiếng. Tối về ngủ chung phòng với năm người. Mỗi đồng lương đều gửi về quê trả nợ.
-Hắc: Làm nhanh lên! Chậm một giây là trừ lương!
-Hiền trẻ: Dạ, anh Hắc. Mà anh ơi, chuyện gia hạn hợp đồng cho bọn em, anh lo được chưa ạ?
-Hắc: Lo được hết. Mỗi đứa đóng thêm năm mươi man. Cuối tháng có giấy.
-Anh Tâm: Hiền ơi, tao vừa vay thêm của nhà. Chỗ này là tiền bán con trâu đấy. Mày bảo có chắc không?
-Hiền trẻ: Chắc mà anh Tâm. Anh Hắc làm môi giới mấy năm rồi, có giấy tờ đàng hoàng.
-* Hiền trẻ: hientre_bang_1
-Dẫn chuyện: Ba mươi công nhân. Ba mươi người gom từng đồng, đóng cho Hắc. Hiền là người đóng đầu tiên.
-* Hiền trẻ: hientre_tao
-Hiền trẻ: Bọn em tin anh. Anh là người Việt mình mà.
-* Hắc: mặt cười
-Dẫn chuyện: Rồi một buổi sáng, Hắc biến mất. Điện thoại không liên lạc được. Phòng trọ trống trơn.
-Dẫn chuyện: Mang theo toàn bộ tiền của ba mươi người.
-* Hắc: thường
-* Hiền trẻ: hientre_bang_2
-Anh Tâm: Hiền… nó đi thật rồi. Tiền của cả xưởng… mất hết rồi.
-Dẫn chuyện: Anh Tâm ngồi thụp xuống, tay vẫn nắm chặt tờ biên lai có chữ ký của Hắc. Tờ giấy ấy, anh giữ suốt mười năm sau.
-Dẫn chuyện: Hợp đồng không được gia hạn. Cả xưởng bị đuổi về nước trước hạn. Món nợ ở quê tăng gấp đôi.
-Dẫn chuyện: Đó là lần đầu tiên Hiền hiểu một điều: ở đời, người hiền thì bị bắt nạt.
-
-[Cảnh: van_phong | Hiền 23, Hắc 74]
-* Hiệu ứng: chớp
-* Nhạc: căng thẳng
-* Hiền: ngồi lạnh
-* Hắc: đứng
-Hắc: Chuyện cũ thôi mà. Tôi về đây là để làm ăn. Giờ tôi làm với Tùng. Món nợ của nó, tôi đứng ra lo.
-* Hắc: kela_bang_4
-Hắc: Cậu mà đụng vào Tùng… cả cái phường này sẽ biết ông thầy du học hiền lành thật ra là ai.
-* Hắc: đứng
-* Hiền: lạnh
-Hiền: Anh nói xong chưa?
-Hắc: Xong rồi. À, cho tôi gửi lời hỏi thăm chị nhà và cháu Bống nhé.
-* Hiệu ứng: rung
-Hiền (cận): Cửa ở sau lưng anh.
+Dẫn chuyện: Ánh mắt hiền lành ấy, trong một giây, biến mất hoàn toàn.
+* Hiền: nghe lạnh
+Hiền (cận): Mười một giờ. Chỗ cũ.
 * Máy quay: xa
-* Hắc: mặt cười
-Dẫn chuyện: Hắc cười. Cái cười của kẻ biết mình đang nắm điểm yếu của người khác.
-* Hắc: đi tới 118
-Dẫn chuyện: Hắn quay lưng bước ra. Cánh cửa kính khép lại. Hiền ngồi im rất lâu.
+* Hiền: đi tới 66, lạnh
+Dẫn chuyện: Không ai biết, người đàn ông hiền lành nhất phường ấy lại là kẻ đứng sau hàng trăm anh em giang hồ.
+Dẫn chuyện: Kể cả vợ anh. Kể cả bố mẹ anh.
 
 [Cảnh: phong_khach | Lan 30, Hiền 112]
 * Nhạc: ấm áp
 * Hiền: đi tới 68
-Dẫn chuyện: Tối hôm đó, Hiền về nhà muộn hơn mọi ngày.
+Dẫn chuyện: Hai mươi phút sau, anh đã ngồi ở nhà, trước mâm cơm vợ để phần.
 * Hiền: hiền
-Lan: Anh về rồi à? Cơm canh nguội hết rồi, để em hâm lại.
-Hiền: Không cần đâu em. Anh ăn luôn cũng được. Con ngủ rồi à?
-Lan: Ngủ rồi. Hôm nay con hỏi em, bố làm nghề gì mà nhiều người quý thế.
-Hiền: Thế em bảo sao?
-Lan: Em bảo bố giúp các anh chị đi học nước ngoài. Con khoe với cả lớp đấy.
+Lan: Anh về rồi à? Con đợi bố mãi, vừa mới ngủ xong.
+Hiền: Ừ, hôm nay đông khách quá. Anh xin lỗi.
 * Lan: lan_bang_2
-Lan: Mà chiều nay chị bán nước đầu ngõ kể… có người lạ đến trung tâm, mặt mũi dữ lắm.
-Hiền: Khách hỏi du học thôi em. Người ta ở xa đến, trông hơi khó tính.
+Lan: Bống được mười điểm toán đấy. Nó bắt em để bài kiểm tra trên bàn cho bố xem.
+* Hiền: hien_bang_mat_1
+Dẫn chuyện: Hiền cầm tờ giấy lên. Nét chữ xiêu vẹo của con gái, điểm mười đỏ chót ở góc.
+Dẫn chuyện: Đó là nụ cười thật nhất của anh trong cả ngày hôm nay.
+* Hiền: hiền
 * Lan: lan_tao
-Lan: Ừ… anh cứ hiền thế, em lại sợ người ta bắt nạt anh.
-Hiền: Ai bắt nạt được anh. Anh có vợ giỏi thế này cơ mà.
-Lan: Lại nịnh. Ăn nhanh đi rồi đi tắm. Mai chủ nhật, con đòi về quê thăm ông bà đấy.
-Hiền: Ừ. Lâu rồi không về. Bố dạo này thế nào em?
-Lan: Bố vẫn khỏe. Hôm trước gọi điện, bố còn khoe với cả xóm: con trai tôi làm thầy giáo, giúp bao nhiêu đứa đi nước ngoài.
+Lan: Ăn đi anh. Mà tối nay anh lại có việc à? Em thấy anh cứ nhìn đồng hồ.
+Hiền: Ừ, anh qua chỗ thằng Tuấn một lát. Nó nhờ xem giúp cái hồ sơ.
+Lan: Thằng Tuấn hay nhờ anh thế nhỉ. Anh hiền quá, ai nhờ gì cũng làm.
 * Nhạc: buồn
 * Hiền: hien_bang_mat_1
-Dẫn chuyện: Hiền cười. Mười năm nay, đây là lần đầu tiên anh nói dối vợ mà tim đập mạnh đến vậy.
-Dẫn chuyện: Vì lần đầu tiên, lời nói dối ấy có thể kéo cả nhà anh xuống cùng.
+Dẫn chuyện: Hiền cười. Câu nói dối ấy anh đã nói hàng trăm lần. Lần nào cũng trơn tru. Lần nào cũng nhói một chút.
 
-[Cảnh: quan_nhau | Hiền 35, Tuấn 65]
+[Cảnh: phong_kin | Hiền 30, Tuấn 70]
 * Nhạc: căng thẳng
+* Hiền: hien_bang_lanh_3
+Dẫn chuyện: Mười một giờ đêm. Căn phòng kín trên tầng hai một quán cà phê đã đóng cửa.
+Dẫn chuyện: Ở đây, không ai gọi anh là thầy Hiền.
+Tuấn: Đại ca. Thằng Tùng nợ mình hai tỷ, ba tháng không trả một đồng lãi.
+Tuấn: Anh em bên này sốt ruột lắm rồi. Anh cứ gật đầu, tối nay em cho nó biết tay.
 * Hiền: lạnh
-Dẫn chuyện: Mười một giờ đêm. Quán nhậu cuối phố.
-Tuấn: Đại ca, em hỏi rồi. Người lạ bên Tùng tên là Hắc. Vừa từ Nhật về được hai tháng.
-Hiền: Tao biết hắn.
-Tuấn: Anh biết ạ?
-Hiền: Hắn là lý do tao từng mất tất cả.
-Tuấn: Thế thì để anh em qua bên kia sông dạy cho chúng nó một bài!
-Hiền (cận): Không. Lần này không đánh nhau.
+Hiền: Không.
+Tuấn: Nhưng mà đại ca…
+Hiền (cận): Luật của tao, mày nhớ không? Không ma túy. Không đụng vào người nhà ai.
 * Máy quay: xa
-Hiền: Hắc không về đây chỉ để đòi nợ giùm Tùng. Hắn đang tính chuyện gì đó lớn hơn.
-Hiền: Tao muốn biết hắn đang nợ ai, đang làm ăn với ai. Kẻ trốn nợ mười năm, không thể chỉ trốn mỗi mình tao.
-Tuấn: Em hiểu rồi, đại ca. Nhưng mà… nếu hắn làm lộ chuyện thật thì sao? Chị nhà với hai bác ở quê…
+Hiền: Tùng nợ thì tao đòi Tùng. Vợ con nó không nợ tao đồng nào.
+Tuấn: Em nhớ rồi, đại ca.
+Hiền: Vợ thằng Tùng vẫn đang nằm viện phải không?
+Tuấn: Dạ. Nghe nói mổ xong rồi, còn nợ viện phí.
+Hiền: Mai cho người mang hai chục triệu sang đóng viện phí cho chị ấy. Đừng nói là của tao.
+Tuấn: Đại ca… nó đang nợ mình hai tỷ đấy anh.
+Hiền (cận): Nợ là chuyện của đàn ông. Người ốm thì phải được chữa.
+* Máy quay: xa
+Dẫn chuyện: Tuấn im lặng. Đã bảy năm theo anh, cậu vẫn chưa bao giờ hiểu hết người đàn ông này.
 * Hiền: hien_bang_lanh_6
-Dẫn chuyện: Hiền châm một điếu thuốc. Lần đầu tiên sau nhiều năm, tay anh run.
+Dẫn chuyện: Hiền châm một điếu thuốc. Ba năm nay, anh giữ cái luật ấy như giữ một sợi dây cuối cùng nối anh với con người cũ.
 * Hiền: lạnh
-Hiền: Thì tao sẽ làm cho nó không có cơ hội mở miệng. Bằng cách của tao.
-Tuấn: Em đi ngay.
-Hiền: Khoan. Còn một việc nữa. Con bé Ngọc, học viên mới của trung tâm. Cho người để mắt đến nó.
-Tuấn: Con bé học sinh ấy ạ? Liên quan gì anh?
-Hiền: Hắc nhìn hồ sơ của nó. Tao chưa bao giờ thấy hắn nhìn thứ gì mà không có lý do.
+Tuấn: Còn một chuyện nữa anh ạ. Dạo này bên Tùng hay có một người lạ ra vào. Nói giọng lơ lớ, đeo đồng hồ vàng to lắm.
+Hiền: Tìm hiểu xem hắn là ai.
 
-[Cảnh: bo_ke | Tùng 50]
-* Hiệu ứng: mưa
-* Tùng: tung_bang_6
-Dẫn chuyện: Cùng lúc đó, ở bờ kè bên kia sông.
-Tùng: Anh Hắc à? Anh gặp nó rồi chứ?
-Tùng: Thế nào, nó có sợ không?
-Tùng (cận): Tốt. Cá đã cắn câu. Giờ chỉ cần nó bước sang bên này sông…
+[Cảnh: phong_ngu | Hiền 35, Lan 68]
+* Nhạc: buồn
+* Hiền: hien_them_2
+Dẫn chuyện: Một giờ sáng, Hiền mới về đến nhà. Anh rón rén mở cửa phòng ngủ.
+Dẫn chuyện: Chiếc điện thoại thứ hai, anh tắt nguồn, nhét sâu vào túi áo khoác vắt trên ghế. Như mọi đêm.
+* Lan: lan_tao
+Lan: Anh về rồi à… Mấy giờ rồi anh?
+* Hiền: hiền
+Hiền: Một giờ. Anh làm em thức à?
+Lan: Không. Em nằm mãi không ngủ được. Anh này… anh có chuyện gì giấu em không?
+* Hiền: hien_bang_mat_6
+Dẫn chuyện: Câu hỏi nhẹ như hơi thở. Nhưng với Hiền, nó nặng hơn bất cứ lời đe dọa nào anh từng nghe.
+* Hiền: hiền
+Hiền: Không. Ngủ đi em. Mai còn đưa con đi học.
+Lan: Ừ… Em chỉ sợ anh mệt mà không nói với ai.
+* Hiền: hien_bang_mat_4
+Dẫn chuyện: Lan quay vào trong. Hiền ngồi bên mép giường rất lâu, nhìn chiếc áo khoác trên ghế.
+Dẫn chuyện: Trong đó là cả một cuộc đời khác. Cuộc đời mà người phụ nữ đang ngủ cạnh anh không hề biết.
+
+[Cảnh: van_phong | Hiền 23, Ngọc 112]
+* Hiền: hien_bang_ngoi_3
+* Ngọc: đi tới 72
+* Nhạc: ấm áp
+Dẫn chuyện: Sáng hôm sau, trung tâm du học Bình Minh mở cửa như mọi ngày.
+Dẫn chuyện: Vị khách đầu tiên là một cô gái ôm chặt tập hồ sơ, rụt rè đứng ở cửa.
+* Ngọc: ngoc_tao
+Ngọc: Dạ… em chào thầy. Em tên Ngọc. Em muốn hỏi về du học Nhật Bản ạ.
+Hiền: Em ngồi đi. Đừng ngại. Em định học ngành gì?
+Ngọc: Dạ em thích điều dưỡng. Nhưng nhà em… nhà em không có nhiều tiền đâu thầy.
+Ngọc: Bố em chạy xe ôm, mẹ em bán rau. Em là con cả, em muốn sang đó vừa học vừa làm, gửi tiền về cho các em đi học.
+* Hiền: hien_bang_mat_1
+Dẫn chuyện: Hiền nhìn cô gái. Anh thấy lại chính mình của mười năm trước, cũng ôm một giấc mơ, cũng mang theo cả món nợ của gia đình.
+* Hiền: hien_bang_ngoi_3
+Hiền: Thầy sẽ giảm một nửa phí dịch vụ cho em. Em chỉ cần lo học tiếng cho tốt.
+Ngọc: Thật ạ? Nhưng mà… sao thầy lại giúp em?
+Hiền: Ngày xưa thầy cũng đi Nhật. Cũng mang theo món nợ của cả nhà như em.
+Hiền: Thầy biết cái cảm giác đứng ở sân bay, không dám ngoảnh lại nhìn bố mẹ.
+Ngọc: Dạ… em sẽ cố gắng. Em hứa sẽ không làm thầy thất vọng.
+Hiền: Và nhớ lời thầy: ai đòi em đóng tiền mà không có hợp đồng, không có hóa đơn, thì đừng bao giờ tin.
+Hiền: Kể cả người đó nói là quen thầy. Nhớ chưa?
+Ngọc: Dạ, em nhớ rồi ạ.
+Ngọc: Dạ! Em cảm ơn thầy nhiều lắm ạ!
+* Ngọc: đi tới 115
+Dẫn chuyện: Ngọc cúi chào rồi đi ra, bước chân nhẹ như vừa được tiếp thêm cánh.
+
+[Cảnh: van_phong | Hiền 23, Kẻ lạ 115]
+* Hiền: ngồi
+* Kẻ lạ: đi tới 74
+* Nhạc: bí ẩn
+Dẫn chuyện: Cánh cửa kính vừa khép lại, đã có người đẩy ra.
+Dẫn chuyện: Một gã đàn ông mặc áo hoa, đồng hồ vàng to bản, bước vào mà không cần ai mời.
+* Kẻ lạ: đứng
+Kẻ lạ: Văn phòng đẹp đấy. Bản đồ thế giới treo đầy tường. Làm ăn được nhỉ.
+Kẻ lạ: Mười năm rồi, không ngờ lại gặp nhau ở đây. Đúng là trái đất tròn.
+* Hiền: hien_bang_ngoi_3
+Hiền: Anh cần tư vấn du học cho ai ạ?
+Kẻ lạ: Tôi không đến hỏi du học.
+* Hiệu ứng: rung
+* Nhạc: căng thẳng
+Kẻ lạ (cận): Tôi đến tìm… đại ca Hiền.
 * Máy quay: xa
-Hắc (điện thoại): Đừng vội. Mày cứ để nó sang. Tao không cần nó sợ. Tao cần nó bận.
-Tùng: Bận ạ? Anh tính gì thế?
-Hắc (điện thoại): Một thằng đại ca đang lo giữ vợ, giữ con, giữ cái mặt nạ… thì làm gì còn mắt mà nhìn xem trong trung tâm của nó đang có chuyện gì.
-Tùng: Thế còn món nợ của em? Anh hứa lo cho em rồi đấy.
-Hắc (điện thoại): Xong vụ này, mày trả hết nợ, còn dư mà mua nhà. Cứ làm đúng như tao dặn.
-* Tùng: tung_them_2
-Dẫn chuyện: Tùng cúp máy, nhìn sang bờ bên kia. Ánh đèn của phường nhỏ lấp lánh trong mưa.
+* Hiền: mặt lạnh
+Hiền: …
+* Hiền: ngồi lạnh
+Dẫn chuyện: Lần đầu tiên sau năm năm, có người gọi đúng cái tên thật của anh, ngay giữa ban ngày.
+* Kẻ lạ: mặt cười
+Dẫn chuyện: Và gã đàn ông ấy đang cười. Nụ cười mà Hiền đã thề sẽ không bao giờ quên.
+Dẫn chuyện: Mười năm trước, ở một xưởng điện tử bên Nhật, chính nụ cười ấy đã lấy đi của anh tất cả.
+Dẫn chuyện: Bây giờ, nó lại xuất hiện. Ngay trong căn phòng anh dựng lên bằng mồ hôi của mình.
 * Hiệu ứng: chớp
-Dẫn chuyện: Hiền không biết, cuộc gặp sáng nay chỉ là miếng mồi đầu tiên.
-Dẫn chuyện: Và người mà Hắc thật sự nhắm tới… không phải là anh.
-Dẫn chuyện: Tập sau: Đêm bên kia sông.
+Dẫn chuyện: Tập sau: Người từ Nagoya.
 ```
 

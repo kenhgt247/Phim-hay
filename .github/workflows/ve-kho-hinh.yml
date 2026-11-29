@@ -43,10 +43,20 @@ jobs:
       - name: Tách bảng tư thế, xóa nền
         if: always()
         run: python cong_cu/tach_bang.py && python cong_cu/so_tay.py
+      - name: Tính chiều sâu cho bối cảnh mới (nếu có)
+        if: always()
+        shell: bash
+        run: |
+          thieu=0
+          for f in kho/goc/nen_*.png; do [ -f "kho/do_sau/$(basename "$f")" ] || thieu=1; done
+          if [ "$thieu" = 1 ]; then
+            pip install -q --index-url https://download.pytorch.org/whl/cpu torch && pip install -q transformers
+            python cong_cu/do_sau.py || echo "Không tính được chiều sâu, bối cảnh vẫn dùng được (phẳng)"
+          fi
       - name: Lưu vào kho
         if: always()
         run: |
           git config user.name "kho-hinh-bot"
           git config user.email "kho-hinh-bot@users.noreply.github.com"
-          git add kho SO_TAY_BIEN_KICH.md
+          git add kho du_an SO_TAY_BIEN_KICH.md
           git diff --cached --quiet || (git commit -m "Vẽ thêm hình vào kho" && git pull --rebase -q && git push)

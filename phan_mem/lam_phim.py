@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """
 LÀM PHIM – xưởng phim hoạt hình đơn giản (bản 1.1)
-Cách dùng:   python lam_phim.py kich_ban_tap1.txt
+Cách dùng:   python lam_phim.py du_an/hai_mat/kich_ban/tap1.txt
 - Có VieNeu-TTS (pip install vieneu): giọng thật, miệng mấp máy theo giọng.
 - Chưa có: ra bản XEM TRƯỚC không tiếng.
 Cần: Python 3, Pillow, numpy, scipy, ffmpeg.
 """
-import os, re, sys, math, subprocess, wave, hashlib, tempfile, argparse, time
+import json, os, re, sys, math, subprocess, wave, hashlib, tempfile, argparse, time
 from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 import numpy as np
@@ -92,6 +92,31 @@ MA_NV = {"Lan": "lan", "Bố": "bo", "Mẹ": "me", "Đàn em": "danem", "Tuấn"
          "Anh Tâm": "tam", "Tâm": "tam", "Thiếu tá Minh": "minh", "Minh": "minh", "Ngọc": "ngoc", "Hiền trẻ": "hientre"}
 TEN_KHAC = {"Hắc": "Kẻ lạ"}   # tên gọi khác của nhân vật đã khai báo
 CANH_DEM = {"bo_ke": (0.80, 0.78, 0.82), "quan_nhau": (0.92, 0.82, 0.70), "phong_kin": (0.85, 0.75, 0.62)}
+
+# ---------------- xưởng phim: hồ sơ từng phim (du_an/<phim>/phim.json) + kho nhân vật chung ----------------
+GOC_DU_AN = os.path.dirname(THU_MUC)
+def thu_vien_nv():
+    try: return json.load(open(os.path.join(GOC_DU_AN, "xuong", "nhan_vat.json"), encoding="utf-8"))
+    except (OSError, ValueError): return {}
+
+def nap_phim(duong_kb):
+    """Kịch bản nằm trong du_an/<phim>/kich_ban/ thì nạp danh sách vai và giọng của phim đó."""
+    d = os.path.abspath(duong_kb).split(os.sep)
+    if "du_an" not in d: return None
+    thu_muc_phim = os.sep.join(d[:d.index("du_an") + 2])
+    try: cf = json.load(open(os.path.join(thu_muc_phim, "phim.json"), encoding="utf-8"))
+    except (OSError, ValueError): return None
+    lib = thu_vien_nv()
+    ten_goc = {"hien": "Hiền", "kela": "Kẻ lạ"}
+    for ten, ma in cf.get("vai", {}).items():
+        if ma in ten_goc:
+            if ten != ten_goc[ma]: TEN_KHAC[ten] = ten_goc[ma]
+        else:
+            MA_NV[ten] = ma
+        chuyen_dong.MA[ten] = ma
+        if ten not in cf.get("giong", {}) and lib.get(ma, {}).get("giong"): GIONG[ten] = lib[ma]["giong"]
+    GIONG.update(cf.get("giong", {}))
+    return cf
 
 def lay_nv(ten):
     if ten in TEN_KHAC: return lay_nv(TEN_KHAC[ten])
@@ -804,13 +829,14 @@ def dung(ds, kb, tam, preview=False, output=None):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description="Xưởng Phim Hay – render 1.2")
-    cli.add_argument("kich_ban", nargs="?", default=os.path.join(THU_MUC, "kich_ban_tap1.txt"))
+    cli.add_argument("kich_ban", nargs="?", default=os.path.join(GOC_DU_AN, "du_an", "hai_mat", "kich_ban", "tap1.txt"))
     cli.add_argument("--quality", choices=CHE_DO, default="720p")
     cli.add_argument("--preview", action="store_true", help="Không tạo giọng TTS; vẫn có nhạc/hiệu ứng")
     cli.add_argument("--output")
     cli.add_argument("--check", action="store_true", help="Chỉ kiểm tra kịch bản và tài nguyên")
     args = cli.parse_args()
     RONG, CAO, FPS = CHE_DO[args.quality]
+    nap_phim(args.kich_ban)
     if args.check:
         kiem_tra(doc_kich_ban(args.kich_ban))
         print("Kịch bản hợp lệ")

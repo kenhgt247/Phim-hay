@@ -109,6 +109,24 @@ def goi_api(lenh, mau_path, khung, co):
         if d: return base64.b64decode(d)
     raise RuntimeError(f"Không nhận được ảnh.\n  Cách mới: {loi1}\n  Cách cũ: {r2.status_code} {r2.text[:400]}")
 
+def hoi_huong(anh_path):
+    """Hỏi Gemini (đọc ảnh) nhân vật đang quay mặt sang trái hay phải khung hình. Trả 'trai' / 'phai' / None."""
+    if not KHOA: return None
+    tieu_de = {"x-goog-api-key": KHOA, "Content-Type": "application/json"}
+    cau = ("Look at the character in this image. Is the character's face and body turned toward the LEFT side or the RIGHT side "
+           "of the image (from the viewer's point of view)? Answer with exactly one word: LEFT or RIGHT.")
+    body = {"contents": [{"parts": [{"text": cau}, {"inline_data": {"mime_type": "image/jpeg", "data": anh_b64(anh_path)}}]}],
+            "generationConfig": {"temperature": 0}}
+    for m in (os.environ.get("MODEL_DOC") or "gemini-flash-latest", "gemini-2.5-flash"):
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", headers=tieu_de, json=body, timeout=60)
+            if not r.ok: continue
+            t = json.dumps(r.json()).upper()
+            if "RIGHT" in t and "LEFT" not in t: return "phai"
+            if "LEFT" in t and "RIGHT" not in t: return "trai"
+        except Exception: pass
+    return None
+
 def main():
     if not KHOA:
         print("THIẾU KHÓA: chưa thêm GEMINI_API_KEY vào Secrets của kho GitHub."); sys.exit(1)

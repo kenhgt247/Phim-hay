@@ -30,12 +30,7 @@ def mo_ta_kho():
         elif h["loai"] == "nền": ds[h["ten"]] = h["lenh"].split("Cảnh:")[-1].strip() if "Cảnh:" in h["lenh"] else h["lenh"][:120]
     return ds
 
-def main():
-    mo_ta = mo_ta_kho()
-    co_hinh = {f[:-4] for f in os.listdir(TACH) if f.endswith(".png")}
-    out = []
-    out.append(open(os.path.join(GOC, "phan_mem", "cot_truyen.md"), encoding="utf-8").read().strip())
-    out.append("""
+CACH_VIET = '''
 ## CÁCH VIẾT KỊCH BẢN (bắt buộc đúng từng ký tự)
 
 ```
@@ -61,30 +56,60 @@ Quy tắc:
 - Sau mỗi câu `(cận)` nên có `* Máy quay: xa`.
 - Chỉ dùng ĐÚNG tên bối cảnh và tên tư thế trong danh sách. Không tự đặt tên mới.
 - Mỗi câu thoại ngắn, tối đa khoảng 25 chữ. Câu dài thì tách làm hai dòng.
-- Độ dài 3 phút: khoảng 650–750 chữ lời nói, 5–6 cảnh, 45–60 dòng lời.
+- Độ dài 6 phút: khoảng 1100–1300 chữ lời nói, 5–7 cảnh.
 - Trả lời bằng MỘT khối code chứa toàn bộ kịch bản, dòng đầu là `# TẬP n – TÊN TẬP`.
-""")
+- Không cần ghi lệnh `* Máy quay` – phần mềm tự chọn góc máy như đạo diễn (toàn cảnh mở đầu, cận người nói, đẩy máy khi có biến). Chỉ ghi khi muốn một góc đặc biệt: `toàn`, `trung`, `cận`, `đặc tả`, `tiến`, `lùi`, `xa`.
+'''
+
+def tao(ma_phim):
+    """Sổ tay cho một phim: cốt truyện + cách viết + bối cảnh + diễn viên của phim đó và tư thế của họ."""
+    thu_muc = os.path.join(GOC, "du_an", ma_phim)
+    cf = json.load(open(os.path.join(thu_muc, "phim.json"), encoding="utf-8"))
+    mo_ta = mo_ta_kho()
+    co_hinh = {f[:-4] for f in os.listdir(TACH) if f.endswith(".png")}
+    out = []
+    p_ct = os.path.join(thu_muc, "cot_truyen.md")
+    out.append(open(p_ct, encoding="utf-8").read().strip() if os.path.exists(p_ct) else f"# {cf.get('ten', ma_phim)}\n\n{cf.get('mo_ta', '')}")
+    out.append(CACH_VIET)
     out.append("## BỐI CẢNH CÓ SẴN (dùng đúng tên)\n")
     for k, v in BOI_CANH.items(): out.append(f"- `{k}`: {v}")
     for ten, v in sorted(mo_ta.items()):
         if ten.startswith("nen_") and ten[4:] not in BOI_CANH and not ten.startswith("nen_van_phong") and os.path.exists(os.path.join(GOC, "kho", "goc", ten + ".png")):
             out.append(f"- `{ten[4:]}`: {v}")
-    out.append("\n## NHÂN VẬT VÀ TƯ THẾ CÓ SẴN\n🗣 = tư thế nói được (miệng mấp máy). Không có 🗣 = chỉ để diễn, không nói.\n")
+    out.append("\n## DIỄN VIÊN CỦA PHIM VÀ TƯ THẾ CÓ SẴN\n🗣 = tư thế nói được (miệng mấp máy). Không có 🗣 = chỉ để diễn, không nói.\n"
+               "Trong cảnh có hai người trở lên, nhân vật ở dáng đứng thường sẽ TỰ quay về phía nhau khi nói chuyện; không cần ghi.\n")
     nhom = {}
     for ten in sorted(co_hinh):
-        if ten.endswith("_mo") or __import__("re").search(r"_m[A-H]$", ten): continue
+        if ten.endswith("_mo") or re.search(r"_m[A-H]$", ten) or "_34_" in ten: continue
         nhom.setdefault(ten.split("_")[0], []).append(ten)
-    for ma, ten_nv in TEN_NV.items():
-        out.append(f"\n### {ten_nv}")
-        for (k, mt, noi) in CO_SAN.get(ten_nv.split(" (")[0], []):
+    lib = json.load(open(os.path.join(GOC, "xuong", "nhan_vat.json"), encoding="utf-8"))
+    vai = {}
+    for ten, ma in cf.get("vai", {}).items(): vai.setdefault(ma, []).append(ten)
+    giong = cf.get("giong", {})
+    for ma, ten_ds in vai.items():
+        chinh = ten_ds[0]; khac = ", ".join(ten_ds[1:])
+        out.append(f"\n### {chinh}" + (f" (còn gọi: {khac})" if khac else "") + (f" – {lib[ma]['mo_ta']}" if lib.get(ma, {}).get("mo_ta") else ""))
+        goc = {"hien": "Hiền", "kela": "Kẻ lạ"}.get(ma)
+        for (k, mt, noi) in CO_SAN.get(goc, []):
             out.append(f"- {'🗣 ' if noi else ''}`{k}`: {mt}")
         for t in nhom.get(ma, []):
-            noi = (t + "_mo") in co_hinh
-            out.append(f"- {'🗣 ' if noi else ''}`{t}`: {mo_ta.get(t, '')}")
-        if ten_nv.split(" (")[0] not in CO_SAN: out.append(f"- (dáng mặc định khi vào cảnh: `{ma}_tao`)")
-    out.append("\n## VÍ DỤ: KỊCH BẢN TẬP 2\n```\n" + open(os.path.join(GOC, "phan_mem", "kich_ban_tap2.txt"), encoding="utf-8").read().strip() + "\n```\n")
-    open(os.path.join(GOC, "SO_TAY_BIEN_KICH.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
-    print("Đã tạo SO_TAY_BIEN_KICH.md")
+            out.append(f"- {'🗣 ' if (t + '_mo') in co_hinh else ''}`{t}`: {mo_ta.get(t, '')}")
+        if not goc: out.append(f"- (dáng mặc định khi vào cảnh: `{ma}_tao`)")
+    chi_giong = [t for t in giong if t != "Dẫn chuyện" and t not in cf.get("vai", {})]
+    if chi_giong: out.append("\nNhân vật chỉ có giọng (không có hình, nói từ ngoài khung): " + ", ".join(chi_giong))
+    kb = sorted(f for f in os.listdir(os.path.join(thu_muc, "kich_ban")) if f.endswith(".txt")) if os.path.isdir(os.path.join(thu_muc, "kich_ban")) else []
+    vi_du = os.path.join(thu_muc, "kich_ban", kb[0]) if kb else os.path.join(GOC, "du_an", "hai_mat", "kich_ban", "tap2.txt")
+    out.append("\n## VÍ DỤ KỊCH BẢN\n```\n" + open(vi_du, encoding="utf-8").read().strip() + "\n```\n")
+    open(os.path.join(thu_muc, "SO_TAY.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+    return os.path.join(thu_muc, "SO_TAY.md")
+
+def main():
+    for ma_phim in sorted(os.listdir(os.path.join(GOC, "du_an"))):
+        if os.path.exists(os.path.join(GOC, "du_an", ma_phim, "phim.json")):
+            print("Đã tạo", tao(ma_phim))
+    # bản cũ cho HAI MẶT ở thư mục gốc (trang web cũ còn dùng)
+    import shutil
+    shutil.copy(os.path.join(GOC, "du_an", "hai_mat", "SO_TAY.md"), os.path.join(GOC, "SO_TAY_BIEN_KICH.md"))
 
 if __name__ == "__main__":
     main()

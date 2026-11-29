@@ -1,0 +1,79 @@
+{
+ "hien": {
+  "ten": "Hiền",
+  "gioi": "nam",
+  "giong": "Hải Đăng",
+  "mau": "hien_hien_ngam",
+  "mo_ta": "người đàn ông Việt Nam khoảng 35 tuổi, tóc đen gọn, áo sơ mi xanh nhạt, quần tây, hiền lành"
+ },
+ "kela": {
+  "ten": "Kẻ lạ",
+  "gioi": "nam",
+  "giong": "Adam bựa",
+  "mau": "kela_ngam",
+  "mo_ta": "người đàn ông khoảng 40 tuổi, da ngăm, áo sơ mi hoa, dây chuyền vàng, cười nhếch mép"
+ },
+ "lan": {
+  "ten": "Lan",
+  "gioi": "nữ",
+  "giong": "Ngọc Huyền",
+  "mau": "lan_tao",
+  "mo_ta": "người phụ nữ Việt Nam khoảng 32 tuổi, hiền hậu, tóc dài buộc thấp, áo sơ mi màu kem, quần tây."
+ },
+ "bo": {
+  "ten": "Bố",
+  "gioi": "nam",
+  "giong": "Xuân Vĩnh",
+  "mau": "bo_tao",
+  "mo_ta": "người đàn ông nông thôn Việt Nam khoảng 62 tuổi, da rám nắng, tóc hoa râm, áo sơ mi bạc màu, quần kaki."
+ },
+ "me": {
+  "ten": "Mẹ",
+  "gioi": "nữ",
+  "giong": "Đoan Trang",
+  "mau": "me_tao",
+  "mo_ta": "người phụ nữ nông thôn Việt Nam khoảng 58 tuổi, tóc búi, áo bà ba nâu, gương mặt phúc hậu."
+ },
+ "danem": {
+  "ten": "Tuấn",
+  "gioi": "nam",
+  "giong": "Quốc Tuấn",
+  "mau": "danem_tao",
+  "mo_ta": "thanh niên Việt Nam khoảng 28 tuổi, tóc húi cua, áo phông đen, hình xăm ở cánh tay, dáng vạm vỡ, vẻ trung thành."
+ },
+ "tung": {
+  "ten": "Tùng",
+  "gioi": "nam",
+  "giong": "Phạm Tuyên",
+  "mau": "tung_tao",
+  "mo_ta": "đàn ông Việt Nam khoảng 40 tuổi, hơi béo, đầu đinh, dây chuyền vàng to, áo sơ mi đen mở cúc, vẻ hống hách."
+ },
+ "tam": {
+  "ten": "Anh Tâm",
+  "gioi": "nam",
+  "giong": "Thanh Bình",
+  "mau": "tam_tao",
+  "mo_ta": "người đàn ông Việt Nam khoảng 38 tuổi, gầy, da rám nắng, mặc áo bảo hộ thợ điện màu cam đã cũ, gương mặt hiền và khắc khổ."
+ },
+ "minh": {
+  "ten": "Thiếu tá Minh",
+  "gioi": "nam",
+  "giong": "Minh Đức",
+  "mau": "minh_tao",
+  "mo_ta": "Thiếu tá công an Việt Nam khoảng 45 tuổi, mặc quân phục công an màu xanh lá có quân hàm, gương mặt điềm đạm, nghiêm nghị."
+ },
+ "ngoc": {
+  "ten": "Ngọc",
+  "gioi": "nữ",
+  "giong": "Trúc Ly",
+  "mau": "ngoc_tao",
+  "mo_ta": "nữ sinh Việt Nam 19 tuổi, tóc buộc đuôi ngựa, áo sơ mi trắng, quần tây đen, tay ôm một tập hồ sơ, gương mặt ngây thơ, sáng sủa."
+ },
+ "hientre": {
+  "ten": "Hiền trẻ",
+  "gioi": "nam",
+  "giong": "Hải Đăng",
+  "mau": "hientre_tao",
+  "mo_ta": "Hiền lúc trẻ khoảng 28 tuổi, áo đồng phục công nhân xưởng màu xám, gầy hơn"
+ }
+}

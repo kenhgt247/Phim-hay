@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       kich_ban:
-        description: "Tên kịch bản (nhiều tập cách nhau dấu phẩy)"
-        default: "kich_ban_tap1.txt"
+        description: "Kịch bản: phim/tập (vd hai_mat/tap1.txt), nhiều tập cách nhau dấu phẩy"
+        default: "hai_mat/tap1.txt"
       quality:
         description: "Độ phân giải"
         type: choice
@@ -39,7 +39,7 @@ jobs:
           IFS=',' read -ra files <<< "$KICH_BAN"
           for kb in "${files[@]}"; do
             kb="$(echo "$kb" | xargs)"
-            [[ "$kb" =~ ^[a-zA-Z0-9_-]+\.txt$ ]] || { echo "Tên file không hợp lệ: $kb"; exit 1; }
+            [[ "$kb" =~ ^([a-z0-9_]+/)?[a-zA-Z0-9_-]+\.txt$ ]] || { echo "Tên file không hợp lệ: $kb"; exit 1; }
             out="$out\"$kb\","
           done
           echo "ds=${out%,}]" >> "$GITHUB_OUTPUT"
@@ -95,15 +95,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ket_qua
-          test -f "phan_mem/$KB"
-          python phan_mem/lam_phim.py "phan_mem/$KB" --check
+          if [[ "$KB" == */* ]]; then f="du_an/${KB%%/*}/kich_ban/${KB#*/}"; ra="${KB%%/*}__${KB#*/}"; else f="phan_mem/$KB"; ra="$KB"; fi
+          ra="ket_qua/${ra%.txt}.mp4"
+          test -f "$f"
+          python phan_mem/lam_phim.py "$f" --check
           args=(--quality "$QUALITY")
           if [[ "$PREVIEW" == "true" ]]; then args+=(--preview); fi
-          python phan_mem/lam_phim.py "phan_mem/$KB" "${args[@]}" --output "ket_qua/${KB%.txt}.mp4"
-          ffprobe -v error -show_entries stream=codec_type,width,height -of json "ket_qua/${KB%.txt}.mp4"
+          python phan_mem/lam_phim.py "$f" "${args[@]}" --output "$ra"
+          ffprobe -v error -show_entries stream=codec_type,width,height -of json "$ra"
       - uses: actions/upload-artifact@v4
         with:
-          name: phim-${{ matrix.kb }}
+          name: phim-${{ strategy.job-index }}
           path: ket_qua/*.mp4
           if-no-files-found: error
 

@@ -1,0 +1,84 @@
+name: Tạo nhân vật mới
+run-name: Tạo nhân vật – ${{ inputs.ten }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ten:
+        description: "Tên nhân vật (có dấu), vd: Cô Hoa"
+        required: true
+      mo_ta:
+        description: "Mô tả ngoại hình: tuổi, dáng, tóc, quần áo, tính cách"
+        required: true
+      gioi:
+        description: "Giới tính"
+        type: choice
+        options: [nam, nữ]
+        default: nam
+      giong:
+        description: "Giọng đọc (để trống = tự chọn)"
+        default: ""
+      phim:
+        description: "Thêm vào phim (mã phim, vd hai_mat). Để trống = chỉ thêm vào kho chung"
+        default: ""
+      ma:
+        description: "Mã nhân vật không dấu (để trống = tự đặt theo tên)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ghi-vao-kho
+
+jobs:
+  tao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests pillow numpy scipy
+      - name: Đăng ký nhân vật và lên danh sách hình
+        id: dk
+        env:
+          TEN: ${{ inputs.ten }}
+          MO_TA: ${{ inputs.mo_ta }}
+          GIOI: ${{ inputs.gioi }}
+          GIONG: ${{ inputs.giong }}
+          PHIM: ${{ inputs.phim }}
+          MA: ${{ inputs.ma }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ds=$(python cong_cu/tao_nhan_vat.py --ten "$TEN" --mo-ta "$MO_TA" --gioi "$GIOI" --giong "$GIONG" --phim "$PHIM" --ma "$MA")
+          echo "ds=$ds" >> "$GITHUB_OUTPUT"
+          echo "ma=${ds%%_tao,*}" >> "$GITHUB_OUTPUT"
+          echo "Sẽ vẽ: $ds"
+      - name: Vẽ trọn bộ hình bằng Gemini (khoảng 25 hình)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GIOI_HAN: "60"
+          CHI_VE: ${{ steps.dk.outputs.ds }}
+        run: python cong_cu/ve_kho.py
+      - name: Tách nền, ghép miệng, chỉnh hướng 3/4
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python cong_cu/tach_bang.py
+      - name: Vẽ dáng đi và nháy mắt
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python cong_cu/ve_chuyen_dong.py --character "${{ steps.dk.outputs.ma }}"
+      - name: Cập nhật sổ tay
+        if: always()
+        run: python cong_cu/so_tay.py
+      - name: Lưu vào kho
+        if: always()
+        run: |
+          git config user.name "kho-hinh-bot"
+          git config user.email "kho-hinh-bot@users.noreply.github.com"
+          git add kho xuong du_an danh_sach_hinh.txt SO_TAY_BIEN_KICH.md
+          git diff --cached --quiet || (git commit -m "Nhân vật mới: ${{ inputs.ten }}" && git pull --rebase -q && git push)

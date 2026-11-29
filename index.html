@@ -10,8 +10,10 @@
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--nen); color:var(--chu); }
   header { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:10px 12px; border-bottom:1px solid var(--vien); position:sticky; top:0; background:var(--nen); z-index:5; }
   header h1 { font-size:18px; margin:0; color:var(--nhan); white-space:nowrap; }
+  .chon-phim { display:flex; gap:6px; align-items:center; }
+  .chon-phim select { width:auto; min-width:150px; padding:6px 8px; font-weight:600; }
   nav { display:flex; gap:4px; flex-wrap:wrap; }
-  @media (max-width: 860px) { nav { width:100%; } nav button { flex:1 1 auto; padding:8px 6px; font-size:14px; } }
+  @media (max-width: 900px) { nav { width:100%; } nav button { flex:1 1 auto; padding:8px 6px; font-size:14px; } }
   nav button { background:none; border:0; color:var(--mo); padding:8px 12px; border-radius:8px; font-size:15px; cursor:pointer; white-space:nowrap; }
   nav button.on { background:var(--the); color:var(--chu); }
   main { max-width:1100px; margin:0 auto; padding:16px; }
@@ -20,14 +22,16 @@
   label { font-size:13px; color:var(--mo); display:block; margin:8px 0 4px; }
   input, select, textarea { width:100%; background:var(--nen); color:var(--chu); border:1px solid var(--vien); border-radius:8px; padding:9px 10px; font-size:15px; font-family:inherit; }
   textarea { min-height:52vh; font-family: ui-monospace, Menlo, Consolas, monospace; font-size:14px; line-height:1.55; }
+  textarea.ngan { min-height:110px; font-family:inherit; }
   .hang { display:flex; gap:8px; flex-wrap:wrap; align-items:end; }
   .hang > * { flex:1 1 140px; }
   button.nut { background:var(--vien); color:var(--chu); border:0; border-radius:8px; padding:10px 14px; font-size:15px; cursor:pointer; flex:0 0 auto; }
   button.chinh { background:var(--nhan); color:#1a1300; font-weight:600; }
   button.xanh { background:var(--xanh); color:#06160e; font-weight:600; }
+  button.nho-nut { padding:6px 10px; font-size:13px; }
   button:disabled { opacity:.5; }
   .bo-cuc { display:grid; grid-template-columns: 1fr 320px; gap:14px; }
-  @media (max-width: 860px) { .bo-cuc { grid-template-columns: 1fr; } textarea { min-height:40vh; } }
+  @media (max-width: 900px) { .bo-cuc { grid-template-columns: 1fr; } textarea { min-height:40vh; } }
   .trang-thai { font-size:14px; padding:10px 12px; border-radius:8px; background:var(--nen); border:1px solid var(--vien); margin-top:10px; white-space:pre-wrap; }
   .luoi { display:grid; grid-template-columns: repeat(auto-fill, minmax(110px,1fr)); gap:8px; }
   .o { background:#f1efe9; border-radius:8px; padding:4px; cursor:pointer; text-align:center; }
@@ -35,6 +39,12 @@
   .o span { font-size:11px; color:#333; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .o.nen img { height:80px; object-fit:cover; border-radius:6px; }
   .luoi.nen { grid-template-columns: repeat(auto-fill, minmax(170px,1fr)); }
+  .luoi.nv { grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); }
+  .nv-the { background:var(--nen); border:1px solid var(--vien); border-radius:10px; padding:8px; text-align:center; }
+  .nv-the img { width:100%; height:150px; object-fit:contain; background:#f1efe9; border-radius:8px; }
+  .nv-the b { display:block; margin:6px 0 2px; } .nv-the p { font-size:12px; color:var(--mo); margin:0 0 6px; height:48px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; } td, th { padding:6px 4px; border-bottom:1px solid var(--vien); text-align:left; font-size:14px; } th { color:var(--mo); font-weight:500; }
+  td input, td select { padding:6px 8px; font-size:14px; }
   h2 { font-size:16px; margin:4px 0 10px; } h3 { font-size:14px; color:var(--nhan); margin:14px 0 8px; }
   video { width:100%; border-radius:10px; background:#000; margin-top:10px; }
   .ds-phim div { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--vien); gap:8px; }
@@ -47,12 +57,13 @@
 <body>
 <header>
   <h1>🎬 Xưởng Phim Hay</h1>
+  <div class="chon-phim"><select id="chonPhim" title="Phim đang làm"></select><button class="nut nho-nut" id="nutPhimMoi">+ Phim mới</button></div>
   <nav>
     <button data-tab="kichban" class="on">Kịch bản</button>
+    <button data-tab="dienvien">Diễn viên</button>
     <button data-tab="ai">Viết với AI</button>
     <button data-tab="kho">Kho hình</button>
     <button data-tab="phim">Phim</button>
-    <button data-tab="ve">Vẽ hình mới</button>
     <button data-tab="caidat">Cài đặt</button>
   </nav>
 </header>
@@ -86,22 +97,20 @@
         <button class="nut" style="margin-top:8px" onclick="chenCanh()">Chèn cảnh</button>
 
         <h3>Lời thoại</h3>
-        <div class="hang"><select id="lAi"></select><select id="lCan"><option value="">bình thường</option><option value="cận">máy quay cận</option></select></div>
+        <div class="hang"><select id="lAi"></select><select id="lKieu"><option value="">bình thường</option><option value="cận">máy quay cận</option><option value="điện thoại">qua điện thoại</option><option value="ngoài hình">nói từ ngoài khung</option></select></div>
         <button class="nut" style="margin-top:8px" onclick="chenLoi()">Chèn lời</button>
 
         <h3>Động tác</h3>
         <div class="hang"><select id="dAi"></select></div>
         <div class="hang" style="margin-top:6px">
-          <select id="dLoai">
-            <option value="tu_the">đổi tư thế…</option><option value="di">đi tới vị trí…</option><option value="rung">rung (điện thoại)</option>
-          </select>
+          <select id="dLoai"><option value="tu_the">đổi tư thế…</option><option value="di">đi tới vị trí…</option><option value="rung">rung (điện thoại)</option></select>
           <input id="dVt" type="number" value="50" style="display:none">
           <select id="dTuThe"></select>
         </div>
         <button class="nut" style="margin-top:8px" onclick="chenDongTac()">Chèn động tác</button>
-        <p class="nho">Mẹo: sang tab <b>Kho hình</b>, bấm vào hình nào là chèn tư thế đó.</p>
+        <p class="nho">Mẹo: tab <b>Kho hình</b>, bấm vào hình nào là chèn tư thế đó. Hai người trong cảnh sẽ tự quay vào nhau khi nói chuyện.</p>
 
-        <h3>Nhạc & hiệu ứng</h3>
+        <h3>Nhạc, hiệu ứng, máy quay</h3>
         <div class="hang">
           <select id="nNhac"><option>bí ẩn</option><option>căng thẳng</option><option>ấm áp</option><option>buồn</option><option>tắt</option></select>
           <button class="nut" onclick="chen('* Nhạc: ' + v('nNhac'))">Chèn nhạc</button>
@@ -110,9 +119,49 @@
           <select id="nHu"><option>rung</option><option>chớp</option><option>mưa</option><option>tắt mưa</option></select>
           <button class="nut" onclick="chen('* Hiệu ứng: ' + v('nHu'))">Chèn hiệu ứng</button>
         </div>
-        <button class="nut" style="margin-top:6px" onclick="chen('* Máy quay: xa')">Máy quay kéo ra xa</button>
+        <div class="hang" style="margin-top:6px">
+          <select id="nMay"><option>toàn</option><option>trung</option><option>cận</option><option>đặc tả</option><option>tiến</option><option>lùi</option><option>xa</option></select>
+          <button class="nut" onclick="chen('* Máy quay: ' + v('nMay'))">Chèn góc máy</button>
+        </div>
+        <p class="nho">Không ghi góc máy thì phần mềm tự chọn như đạo diễn.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ================= DIỄN VIÊN ================= -->
+<section id="dienvien" class="tab">
+  <div class="the">
+    <h2>Thông tin phim</h2>
+    <div class="hang"><div><label>Tên phim</label><input id="pTen"></div></div>
+    <label>Cốt truyện (nhân vật, các tập, phong cách). ChatGPT đọc phần này để viết đúng mạch phim.</label>
+    <textarea id="pCotTruyen" class="ngan" style="min-height:180px"></textarea>
+    <button class="nut chinh" style="margin-top:8px" id="nutLuuPhim">Lưu thông tin phim</button>
+  </div>
+  <div class="the">
+    <h2>Vai diễn trong phim</h2>
+    <p class="nho">Mỗi vai lấy một nhân vật trong kho. Một nhân vật có thể đóng các vai khác nhau ở các phim khác nhau. Vai "chỉ giọng" là người chỉ nói (qua điện thoại, ngoài khung).</p>
+    <table><thead><tr><th>Tên vai trong phim</th><th>Nhân vật</th><th>Giọng đọc</th><th></th></tr></thead><tbody id="bangVai"></tbody></table>
+    <div class="hang" style="margin-top:8px"><button class="nut" id="nutThemVai">+ Thêm vai</button><button class="nut chinh" id="nutLuuVai">Lưu vai diễn</button></div>
+    <p class="nho">Nghe thử giọng: thư mục <a href="https://github.com/kenhgt247/Phim-hay/tree/main/giong_mau" target="_blank">giong_mau</a>.</p>
+  </div>
+  <div class="the">
+    <h2>Kho nhân vật của xưởng</h2>
+    <div id="khoNV" class="luoi nv">Đang tải…</div>
+  </div>
+  <div class="the">
+    <h2>Tạo nhân vật mới</h2>
+    <p class="nho">Gemini vẽ trọn bộ khoảng 25 hình: dáng đứng, 6 tư thế, 6 khuôn mặt cận, xoay nghiêng khi đối thoại, hình miệng, dáng đi. Mất khoảng 10–15 phút, tốn khoảng 1–2 USD tín dụng Gemini.</p>
+    <div class="hang">
+      <div><label>Tên nhân vật</label><input id="nvTen" placeholder="Cô Hoa"></div>
+      <div><label>Giới tính</label><select id="nvGioi"><option>nam</option><option>nữ</option></select></div>
+      <div><label>Giọng đọc</label><select id="nvGiong"></select></div>
+    </div>
+    <label>Mô tả ngoại hình (tuổi, dáng người, tóc, quần áo, nét mặt)</label>
+    <textarea id="nvMoTa" class="ngan" placeholder="cô giáo làng khoảng 30 tuổi, dáng gầy, tóc dài buộc thấp, áo sơ mi trắng, quần đen, gương mặt hiền"></textarea>
+    <label><input type="checkbox" id="nvVaoPhim" checked style="width:auto"> Thêm luôn vào phim đang làm</label>
+    <button class="nut chinh" style="margin-top:8px" id="nutTaoNV">Tạo nhân vật</button>
+    <div id="ttNV" class="trang-thai" style="display:none"></div>
   </div>
 </section>
 
@@ -120,51 +169,47 @@
 <section id="ai" class="tab">
   <div class="the">
     <h2>Nhờ ChatGPT viết kịch bản đúng kiểu, đúng hình</h2>
-    <p class="nho">Sổ tay biên kịch gồm cốt truyện, tính cách nhân vật, cách viết và <b>danh sách chính xác mọi hình trong kho</b>. Sổ tay tự cập nhật mỗi khi kho có thêm hình.</p>
-    <h3>Cài một lần trong ChatGPT</h3>
+    <p class="nho">Mỗi phim có một sổ tay riêng: cốt truyện, cách viết, diễn viên của phim và <b>chính xác mọi tư thế, bối cảnh có trong kho</b>. Sổ tay tự cập nhật khi kho có hình mới.</p>
+    <h3>Cài một lần cho mỗi phim trong ChatGPT</h3>
     <ol>
-      <li>Bấm <b>Tải sổ tay về</b> bên dưới.</li>
-      <li>Trong ChatGPT: <b>Projects → New project</b>, đặt tên <i>Phim Hai Mặt</i>.</li>
-      <li>Vào project, mục <b>Files</b> → tải file <code>SO_TAY_BIEN_KICH.md</code> lên.</li>
-      <li>Mục <b>Instructions</b> dán câu: <i>Luôn viết kịch bản đúng theo file SO_TAY_BIEN_KICH.md. Chỉ dùng bối cảnh và tư thế có trong danh sách. Trả về một khối code.</i></li>
+      <li>Bấm <b>Tải sổ tay về</b>.</li>
+      <li>Trong ChatGPT: <b>Projects → New project</b>, đặt tên theo phim.</li>
+      <li>Vào project, mục <b>Files</b> → tải file sổ tay lên.</li>
+      <li>Mục <b>Instructions</b> dán: <i>Luôn viết kịch bản đúng theo file sổ tay. Chỉ dùng bối cảnh và tư thế có trong danh sách. Trả về một khối code.</i></li>
     </ol>
-    <p class="nho">Khi kho có hình mới, tải sổ tay về lần nữa và thay file cũ trong project.</p>
     <div class="hang"><button class="nut chinh" id="nutTaiSoTay">Tải sổ tay về</button><button class="nut" id="nutChepSoTay">Sao chép sổ tay</button></div>
     <h3>Mỗi tập mới</h3>
     <label>Ý tưởng tập (vài câu là đủ)</label>
-    <textarea id="yTuong" style="min-height:90px" placeholder="Tập 3: Hiền một mình sang bên kia sông gặp Tùng. Đàn em lo lắng đi theo. Cuối tập Lan phát hiện chiếc điện thoại thứ hai."></textarea>
+    <textarea id="yTuong" class="ngan" placeholder="Tập 2: ..."></textarea>
     <div class="hang" style="margin-top:8px"><button class="nut chinh" id="nutChepLenh">Sao chép câu lệnh cho ChatGPT</button></div>
     <ol class="nho" style="margin-top:12px">
-      <li>Dán câu lệnh vào project <i>Phim Hai Mặt</i> trong ChatGPT.</li>
+      <li>Dán câu lệnh vào project của phim trong ChatGPT.</li>
       <li>Sao chép khối kịch bản ChatGPT trả về.</li>
-      <li>Sang tab <b>Kịch bản</b> → <b>+ Tập mới</b> → dán vào ô kịch bản → <b>▶ Dựng phim</b>. Trang sẽ tự kiểm tra, sai tên hình ở đâu sẽ báo ngay.</li>
+      <li>Tab <b>Kịch bản</b> → <b>+ Tập mới</b> → dán → <b>▶ Dựng phim</b>. Sai tên hình ở đâu trang sẽ báo ngay.</li>
     </ol>
   </div>
 </section>
 
 <!-- ================= KHO HÌNH ================= -->
 <section id="kho" class="tab">
-  <div class="the"><p class="nho">Bấm vào một tư thế để chèn vào kịch bản đang mở (ở dòng con trỏ đang đứng). Hình có chữ <b>mat</b> là cảnh cận khuôn mặt.</p><div id="khoHinh">Đang tải…</div></div>
+  <div class="the">
+    <h2>Vẽ thêm hình</h2>
+    <div class="hang">
+      <div><label>Loại</label><select id="vLoai"><option value="tư thế">Tư thế mới cho nhân vật</option><option value="nền">Bối cảnh mới</option></select></div>
+      <div id="vMauO"><label>Nhân vật</label><select id="vMau"></select></div>
+      <div><label>Tên hình (không dấu)</label><input id="vTen" placeholder="vd: om_con / cho_que"></div>
+    </div>
+    <label>Mô tả hình cần vẽ</label><textarea id="vMoTa" class="ngan" placeholder="Đứng bế đứa con nhỏ trên tay, cười"></textarea>
+    <button class="nut chinh" style="margin-top:8px" id="nutVe">Vẽ hình này</button>
+    <div id="ttVe" class="trang-thai" style="display:none"></div>
+    <p class="nho">Bối cảnh mới được tự tính chiều sâu sau khi vẽ. Mỗi hình vài trăm đồng tín dụng Gemini, xong sau 1–3 phút.</p>
+  </div>
+  <div class="the"><p class="nho">Bấm vào một hình để chèn vào kịch bản đang mở. Hình có chữ <b>mat</b> là cảnh cận khuôn mặt.</p><div id="khoHinh">Đang tải…</div></div>
 </section>
 
 <!-- ================= PHIM ================= -->
 <section id="phim" class="tab">
-  <div class="the"><h2>Các tập đã dựng</h2><div id="dsPhim" class="ds-phim">Đang tải…</div><video id="xemPhim2" controls playsinline style="display:none"></video></div>
-</section>
-
-<!-- ================= VẼ HÌNH MỚI ================= -->
-<section id="ve" class="tab">
-  <div class="the">
-    <h2>Nhờ Gemini vẽ thêm hình vào kho</h2>
-    <label>Loại hình</label>
-    <select id="vLoai"><option value="tư thế">Tư thế mới của nhân vật có sẵn</option><option value="nền">Bối cảnh mới</option><option value="đơn">Nhân vật mới (hình tạo)</option></select>
-    <div id="vMauO"><label>Nhân vật</label><select id="vMau"></select></div>
-    <label>Tên hình (chữ không dấu, vd: hien_om_con, nen_cho_que)</label><input id="vTen" placeholder="hien_om_con">
-    <label>Mô tả hình cần vẽ</label><textarea id="vMoTa" style="min-height:110px" placeholder="Đứng bế đứa con nhỏ trên tay, mặt hiền, cười"></textarea>
-    <button class="nut chinh" style="margin-top:10px" id="nutVe">Vẽ hình này</button>
-    <div id="ttVe" class="trang-thai" style="display:none"></div>
-    <p class="nho">Mỗi hình tốn khoảng vài trăm đồng từ tín dụng Gemini. Vẽ xong (1–3 phút) hình sẽ có trong tab Kho hình.</p>
-  </div>
+  <div class="the"><h2>Phim đã dựng</h2><div id="dsPhim" class="ds-phim">Đang tải…</div><video id="xemPhim2" controls playsinline style="display:none"></video></div>
 </section>
 
 <!-- ================= CÀI ĐẶT ================= -->
@@ -189,49 +234,161 @@
 
 <script>
 const REPO = "kenhgt247/Phim-hay", API = "https://api.github.com/repos/" + REPO, RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
-const TEN_NV = { hien: "Hiền", kela: "Kẻ lạ", lan: "Lan", bo: "Bố", me: "Mẹ", danem: "Đàn em", tung: "Tùng", tam: "Anh Tâm", minh: "Thiếu tá Minh", ngoc: "Ngọc", hientre: "Hiền trẻ" };
-const TEN_KHAC = { "Hắc": "kela", "Tuấn": "danem", "Tâm": "tam", "Minh": "minh" };
-const TU_THE_SAN = { "Hiền": ["hiền", "lạnh", "nghe", "nghe lạnh", "túi", "ngồi", "ngồi lạnh", "mặt lạnh", "mặt giận", "mặt hiền"], "Kẻ lạ": ["đứng", "thường", "mặt cười"] };
-let danhMuc = { tu_the: {}, nen: [] }, tepHienTai = null, shaHienTai = null;
+const GIONG = ["Thiện Minh","Hải Đăng","Adam bựa","Adam","Quốc Tuấn","Phạm Tuyên","Xuân Vĩnh","Thanh Bình","Minh Đức","Quang Sơn","Thái Sơn","Minh Triết","Đức Trí","Thiền Tâm Đức",
+  "Ngọc Huyền","Trúc Ly","Mai Anh","Thùy Dung","Ngọc Trân","Ngọc Linh","Đoan Trang","Thục Đoan","Mỹ Duyên","Quỳnh Anh","Kim Thanh"];
+const TU_THE_SAN = { hien: ["hiền","lạnh","nghe","nghe lạnh","túi","ngồi","ngồi lạnh","mặt lạnh","mặt giận","mặt hiền"], kela: ["đứng","thường","mặt cười"] };
+const MAY_QUAY = ["xa","toàn","trung","cận","đặc tả","tiến","lùi","trái","phải"];
+let danhMuc = { tu_the: {}, nen: [] }, LIB = {}, PHIM = null, cfPhim = null, shaPhim = null, shaCot = null, tepHienTai = null, shaHienTai = null;
 const $ = id => document.getElementById(id), v = id => $(id).value.trim();
 const token = () => { try { return localStorage.getItem("gh_token") || ""; } catch (e) { return ""; } };
 function bao(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 2600); }
 const b64ma = s => btoa(unescape(encodeURIComponent(s))), b64giai = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
+const khongDau = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 async function gh(duong, opt = {}) {
   const h = { "Accept": "application/vnd.github+json", ...(opt.headers || {}) };
   if (token()) h["Authorization"] = "Bearer " + token();
   const r = await fetch(duong.startsWith("http") ? duong : API + duong, { ...opt, headers: h });
-  if (!r.ok && r.status !== 204) { let m = r.status + ""; try { m += " " + (await r.json()).message; } catch (e) {} throw new Error(m); }
+  if (!r.ok && r.status !== 204) { let m = r.status + ""; try { m += " " + (await r.json()).message; } catch (e) {} const e = new Error(m); e.status = r.status; throw e; }
   return r;
+}
+async function docTep(duong) { const j = await (await gh(`/contents/${duong}?ref=main&t=${Date.now()}`)).json(); return { text: b64giai(j.content), sha: j.sha }; }
+async function ghiTep(duong, text, sha, loi) {
+  const body = { message: loi || ("Cập nhật " + duong), content: b64ma(text), branch: "main" }; if (sha) body.sha = sha;
+  return (await (await gh(`/contents/${duong}`, { method: "PUT", body: JSON.stringify(body) })).json()).content.sha;
 }
 function canToken() { if (!token()) { bao("Vào tab Cài đặt để kết nối GitHub trước"); moTab("caidat"); return false; } return true; }
 
 // ---------- tab ----------
 function moTab(t) { document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === t)); if (t === "phim") taiDsPhim(); }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => moTab(b.dataset.tab));
+function dienChon(id, ds, them = []) { $(id).innerHTML = [...them, ...ds].map(x => typeof x === "string" ? `<option>${esc(x)}</option>` : `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join(""); }
 
-// ---------- danh mục kho ----------
-const tatCaNV = () => Object.values(TEN_NV);
-function dienChon(id, ds, them = []) { $(id).innerHTML = [...them, ...ds].map(x => `<option>${x}</option>`).join(""); }
-async function taiDanhMuc() {
-  try { danhMuc = await (await fetch(RAW + "kho/danh_muc.json?t=" + Date.now())).json(); } catch (e) {}
-  dienChon("cNen", danhMuc.nen.map(n => n.replace(/^nen_/, "")));
-  dienChon("cNv1", tatCaNV(), ["(không)"]); dienChon("cNv2", tatCaNV(), ["(không)"]); $("cNv1").value = "Hiền";
-  dienChon("lAi", [...tatCaNV(), "Hắc", "Tuấn"], ["Dẫn chuyện"]); dienChon("dAi", tatCaNV()); dienChon("vMau", Object.keys(TEN_NV).map(k => TEN_NV[k]));
-  capNhatTuThe(); veKho();
+// ---------- phim (dự án) ----------
+const vai = () => (cfPhim && cfPhim.vai) || {};
+const chiGiong = () => Object.keys((cfPhim && cfPhim.giong) || {}).filter(t => t !== "Dẫn chuyện" && !(t in vai()));
+const maCua = ten => vai()[ten];
+const tenVai = () => Object.keys(vai());
+async function taiDsDuAn() {
+  let ds = [];
+  try { ds = (await (await gh("/contents/du_an?ref=main&t=" + Date.now())).json()).filter(f => f.type === "dir").map(f => f.name); } catch (e) { ds = ["hai_mat"]; }
+  const ten = {};
+  await Promise.all(ds.map(async m => { try { ten[m] = JSON.parse((await docTep(`du_an/${m}/phim.json`)).text).ten || m; } catch (e) { ten[m] = m; } }));
+  dienChon("chonPhim", ds.map(m => [m, ten[m]]));
+  let nho = ""; try { nho = localStorage.getItem("phim") || ""; } catch (e) {}
+  $("chonPhim").value = ds.includes(nho) ? nho : (ds.includes("hai_mat") ? "hai_mat" : ds[0]);
+  await chonPhim(v("chonPhim"));
 }
-function maNV(ten) { return TEN_KHAC[ten] || Object.keys(TEN_NV).find(k => TEN_NV[k] === ten); }
+async function chonPhim(ma) {
+  PHIM = ma; try { localStorage.setItem("phim", ma); } catch (e) {}
+  try { const t = await docTep(`du_an/${ma}/phim.json`); cfPhim = JSON.parse(t.text); shaPhim = t.sha; } catch (e) { cfPhim = { ten: ma, vai: {}, giong: {} }; shaPhim = null; }
+  try { const t = await docTep(`du_an/${ma}/cot_truyen.md`); $("pCotTruyen").value = t.text; shaCot = t.sha; } catch (e) { $("pCotTruyen").value = ""; shaCot = null; }
+  $("pTen").value = cfPhim.ten || ma;
+  capNhatChon(); veBangVai(); veKhoNV(); veKho();
+  await taiDsKichBan();
+}
+$("chonPhim").onchange = () => chonPhim(v("chonPhim"));
+$("nutPhimMoi").onclick = async () => {
+  if (!canToken()) return;
+  const ten = prompt("Tên phim mới (có dấu):"); if (!ten) return;
+  const ma = khongDau(ten).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30);
+  if (!ma) return bao("Tên không hợp lệ");
+  try {
+    bao("Đang tạo phim…");
+    await ghiTep(`du_an/${ma}/phim.json`, JSON.stringify({ ten, mo_ta: "", vai: {}, giong: { "Dẫn chuyện": "Thiện Minh" } }, null, 1), null, "Phim mới: " + ten);
+    await ghiTep(`du_an/${ma}/cot_truyen.md`, `# ${ten}\n\n## Ý tưởng\n\n(Viết vài câu về câu chuyện)\n\n## Nhân vật\n\n## Các tập\n`, null, "Cốt truyện " + ten);
+    await ghiTep(`du_an/${ma}/kich_ban/tap1.txt`, `# TẬP 1 – ${ten.toUpperCase()}\n\n[Cảnh: pho_dem | ]\n* Nhạc: bí ẩn\nDẫn chuyện: \n`, null, "Tập 1 " + ten);
+    await taiDsDuAn(); $("chonPhim").value = ma; await chonPhim(ma); moTab("dienvien");
+    bao("Đã tạo phim. Thêm vai diễn và cốt truyện trước nhé");
+  } catch (e) { bao("Lỗi: " + e.message); }
+};
+$("nutLuuPhim").onclick = async () => {
+  if (!canToken()) return;
+  try {
+    cfPhim.ten = v("pTen") || cfPhim.ten;
+    shaPhim = await ghiTep(`du_an/${PHIM}/phim.json`, JSON.stringify(cfPhim, null, 1), shaPhim, "Sửa thông tin phim " + cfPhim.ten);
+    shaCot = await ghiTep(`du_an/${PHIM}/cot_truyen.md`, $("pCotTruyen").value, shaCot, "Sửa cốt truyện " + cfPhim.ten);
+    bao("Đã lưu"); const o = [...$("chonPhim").options].find(o => o.value === PHIM); if (o) o.textContent = cfPhim.ten;
+  } catch (e) { bao("Lỗi: " + e.message); }
+};
+
+// ---------- vai diễn ----------
+function veBangVai() {
+  const nvOpt = sel => `<option value="">(chỉ giọng)</option>` + Object.entries(LIB).map(([m, x]) => `<option value="${m}" ${m === sel ? "selected" : ""}>${esc(x.ten)} (${m})</option>`).join("");
+  const gOpt = sel => `<option value="">(giọng mặc định)</option>` + GIONG.map(g => `<option ${g === sel ? "selected" : ""}>${g}</option>`).join("");
+  const dong = (ten, ma, giong) => `<tr><td><input value="${esc(ten)}"></td><td><select>${nvOpt(ma)}</select></td><td><select>${gOpt(giong)}</select></td><td><button class="nut nho-nut" onclick="this.closest('tr').remove()">✕</button></td></tr>`;
+  const g = (cfPhim && cfPhim.giong) || {};
+  let html = dong("Dẫn chuyện", "", g["Dẫn chuyện"] || "Thiện Minh").replace("<input ", "<input readonly ");
+  for (const [ten, ma] of Object.entries(vai())) html += dong(ten, ma, g[ten] || "");
+  for (const ten of chiGiong()) html += dong(ten, "", g[ten]);
+  $("bangVai").innerHTML = html; $("bangVai")._dong = dong;
+}
+$("nutThemVai").onclick = () => $("bangVai").insertAdjacentHTML("beforeend", $("bangVai")._dong("", "", ""));
+function themVaiTuKho(ma) { moTab("dienvien"); $("bangVai").insertAdjacentHTML("beforeend", $("bangVai")._dong(LIB[ma].ten, ma, "")); bao("Đã thêm dòng, sửa tên vai nếu cần rồi bấm Lưu vai diễn"); }
+$("nutLuuVai").onclick = async () => {
+  if (!canToken()) return;
+  const vaiMoi = {}, giongMoi = {};
+  for (const tr of $("bangVai").querySelectorAll("tr")) {
+    const ten = tr.querySelector("input").value.trim(), [s1, s2] = tr.querySelectorAll("select");
+    if (!ten) continue;
+    if (s1.value) vaiMoi[ten] = s1.value;
+    if (s2.value) giongMoi[ten] = s2.value; else if (!s1.value && ten !== "Dẫn chuyện") giongMoi[ten] = "Quốc Tuấn";
+  }
+  if (!giongMoi["Dẫn chuyện"]) giongMoi["Dẫn chuyện"] = "Thiện Minh";
+  cfPhim.vai = vaiMoi; cfPhim.giong = giongMoi;
+  try { shaPhim = await ghiTep(`du_an/${PHIM}/phim.json`, JSON.stringify(cfPhim, null, 1), shaPhim, "Vai diễn " + (cfPhim.ten || PHIM)); bao("Đã lưu vai diễn"); capNhatChon(); veKho(); }
+  catch (e) { bao("Lỗi: " + e.message); }
+};
+
+// ---------- kho nhân vật ----------
+async function taiLib() { try { LIB = JSON.parse((await docTep("xuong/nhan_vat.json")).text); } catch (e) { try { LIB = await (await fetch(RAW + "xuong/nhan_vat.json?t=" + Date.now())).json(); } catch (e2) {} } }
+function veKhoNV() {
+  $("khoNV").innerHTML = Object.entries(LIB).map(([m, x]) => {
+    const dangDong = Object.entries(vai()).filter(([t, mm]) => mm === m).map(([t]) => t);
+    return `<div class="nv-the"><img loading="lazy" src="${RAW}${m === "hien" || m === "kela" ? "mau/" + x.mau : "kho/tach/" + (x.mau || m + "_tao")}.png"><b>${esc(x.ten)}</b><p>${esc(x.mo_ta || "")}</p>` +
+      (dangDong.length ? `<span class="nho">Đang đóng: ${esc(dangDong.join(", "))}</span>` : `<button class="nut nho-nut" onclick="themVaiTuKho('${m}')">+ Thêm vào phim</button>`) + `</div>`;
+  }).join("") || "Kho trống.";
+}
+$("nutTaoNV").onclick = async () => {
+  if (!canToken()) return;
+  const ten = v("nvTen"), mota = v("nvMoTa"); if (!ten || !mota) return bao("Nhập tên và mô tả");
+  const o = $("ttNV"), nut = $("nutTaoNV"); nut.disabled = true; o.style.display = "block";
+  try {
+    const sau = new Date(Date.now() - 5000);
+    await gh("/actions/workflows/tao-nhan-vat.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { ten, mo_ta: mota, gioi: v("nvGioi"), giong: v("nvGiong"), phim: $("nvVaoPhim").checked ? PHIM : "" } }) });
+    o.textContent = "Đã gửi cho Gemini vẽ trọn bộ nhân vật (10–15 phút). Cứ để trang mở…";
+    if (await choChay("tao-nhan-vat.yml", sau, o)) { o.textContent = "✅ Xong nhân vật " + ten; await taiLib(); await chonPhim(PHIM); await taiDanhMuc(); }
+  } catch (e) { o.textContent = "Lỗi: " + e.message; }
+  nut.disabled = false;
+};
+
+// ---------- danh mục kho hình ----------
+async function taiDanhMuc() {
+  try { danhMuc = JSON.parse((await docTep("kho/danh_muc.json")).text); } catch (e) { try { danhMuc = await (await fetch(RAW + "kho/danh_muc.json?t=" + Date.now())).json(); } catch (e2) {} }
+  dienChon("cNen", danhMuc.nen.map(n => n.replace(/^nen_/, ""))); capNhatChon(); veKho();
+}
+function capNhatChon() {
+  const ds = tenVai();
+  dienChon("cNv1", ds, ["(không)"]); dienChon("cNv2", ds, ["(không)"]); if (ds[0]) $("cNv1").value = ds[0];
+  dienChon("lAi", [...ds, ...chiGiong()], ["Dẫn chuyện"]); dienChon("dAi", ds);
+  dienChon("vMau", Object.entries(LIB).map(([m, x]) => [m, x.ten])); dienChon("nvGiong", GIONG, [["", "(tự chọn theo giới tính)"]]);
+  capNhatTuThe();
+}
+function tuTheCua(ten) { const m = maCua(ten); return [...(TU_THE_SAN[m] || []), ...(danhMuc.tu_the[m] || [])]; }
 function capNhatTuThe() {
-  const ai = v("dAi"), ds = [...(TU_THE_SAN[ai] || []), ...((danhMuc.tu_the[maNV(ai)] || []))];
-  dienChon("dTuThe", ds);
+  dienChon("dTuThe", tuTheCua(v("dAi")));
   $("dVt").style.display = v("dLoai") === "di" ? "" : "none"; $("dTuThe").style.display = v("dLoai") === "tu_the" ? "" : "none";
 }
 $("dAi").onchange = capNhatTuThe; $("dLoai").onchange = capNhatTuThe;
 function veKho() {
+  const trongPhim = new Set(Object.values(vai()));
+  const nhom = Object.entries(danhMuc.tu_the).sort(([a], [b]) => (trongPhim.has(b) - trongPhim.has(a)));
   let html = "";
-  for (const [ma, ds] of Object.entries(danhMuc.tu_the)) {
-    html += `<h3>${TEN_NV[ma] || ma}</h3><div class="luoi">` + ds.map(f => `<div class="o" onclick="chenTuThe('${ma}','${f}')"><img loading="lazy" src="${RAW}kho/tach/${f}.png"><span>${f}</span></div>`).join("") + "</div>";
+  for (const [ma, ds] of nhom) {
+    const tenTrongPhim = Object.entries(vai()).filter(([t, m]) => m === ma).map(([t]) => t);
+    html += `<h3>${esc(tenTrongPhim[0] || (LIB[ma] && LIB[ma].ten) || ma)}${tenTrongPhim.length ? "" : ' <span class="nho">(chưa có vai trong phim này)</span>'}</h3><div class="luoi">` +
+      ds.map(f => `<div class="o" onclick="chenTuThe('${ma}','${f}')"><img loading="lazy" src="${RAW}kho/tach/${f}.png"><span>${f}</span></div>`).join("") + "</div>";
   }
   html += `<h3>Bối cảnh</h3><div class="luoi nen">` + danhMuc.nen.map(n => `<div class="o nen" onclick="chenNen('${n}')"><img loading="lazy" src="${RAW}${n === "pho_dem" ? "mau/bg_pho_dem" : "kho/goc/" + n}.png"><span>${n.replace(/^nen_/, "")}</span></div>`).join("") + "</div>";
   $("khoHinh").innerHTML = html;
@@ -239,67 +396,67 @@ function veKho() {
 
 // ---------- chèn vào kịch bản ----------
 function chen(dong) {
-  const t = $("soan"), p = t.selectionStart ?? t.value.length, dau = t.value.lastIndexOf("\n", p - 1) + 1;
+  const t = $("soan"), p = t.selectionStart ?? t.value.length;
   const cuoiDong = t.value.indexOf("\n", p); const viTri = cuoiDong === -1 ? t.value.length : cuoiDong;
   const truoc = t.value.slice(0, viTri), sau = t.value.slice(viTri);
   const moi = (truoc && !truoc.endsWith("\n") ? "\n" : "") + dong;
   t.value = truoc + moi + sau; const c = (truoc + moi).length; t.focus(); t.setSelectionRange(c, c); bao("Đã chèn: " + dong);
 }
 function chenCanh() {
-  const nv = [["cNv1", "cVt1"], ["cNv2", "cVt2"]].filter(([a]) => v(a) !== "(không)").map(([a, b]) => v(a) + " " + (v(b) || 50));
+  const nv = [["cNv1", "cVt1"], ["cNv2", "cVt2"]].filter(([a]) => v(a) && v(a) !== "(không)").map(([a, b]) => v(a) + " " + (v(b) || 50));
   chen(`\n[Cảnh: ${v("cNen")} | ${nv.join(", ")}]`);
 }
-function chenLoi() { chen(`${v("lAi")}${v("lCan") ? " (cận)" : ""}: `); }
-function chenDongTac() {
-  const ai = v("dAi"), l = v("dLoai");
-  chen(`* ${ai}: ` + (l === "di" ? "đi tới " + (v("dVt") || 50) : l === "rung" ? "rung" : v("dTuThe")));
+function chenLoi() { chen(`${v("lAi")}${v("lKieu") ? " (" + v("lKieu") + ")" : ""}: `); }
+function chenDongTac() { const l = v("dLoai"); chen(`* ${v("dAi")}: ` + (l === "di" ? "đi tới " + (v("dVt") || 50) : l === "rung" ? "rung" : v("dTuThe"))); }
+function chenTuThe(ma, f) {
+  const ten = Object.entries(vai()).find(([t, m]) => m === ma);
+  if (!ten) return bao("Nhân vật này chưa có vai trong phim. Thêm ở tab Diễn viên");
+  moTab("kichban"); chen(`* ${ten[0]}: ${f}`);
 }
-function chenTuThe(ma, f) { moTab("kichban"); chen(`* ${TEN_NV[ma] || ma}: ${f}`); }
 function chenNen(n) { $("cNen").value = n.replace(/^nen_/, ""); moTab("kichban"); bao("Đã chọn bối cảnh — bấm 'Chèn cảnh'"); }
 
 // ---------- kịch bản: tải / lưu ----------
+const duongKB = ten => `du_an/${PHIM}/kich_ban/${ten}`;
 async function taiDsKichBan(chon) {
   try {
-    const ds = (await (await gh("/contents/phan_mem?ref=main&t=" + Date.now())).json()).filter(f => /^kich_ban.*\.txt$/.test(f.name)).map(f => f.name);
-    $("dsKichBan").innerHTML = ds.map(n => `<option value="${n}">${n.replace(/^kich_ban_?/, "").replace(".txt", "") || n}</option>`).join("");
+    let ds = [];
+    try { ds = (await (await gh(`/contents/du_an/${PHIM}/kich_ban?ref=main&t=${Date.now()}`)).json()).filter(f => f.name.endsWith(".txt")).map(f => f.name); } catch (e) { if (e.status !== 404) throw e; }
+    ds.sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
+    $("dsKichBan").innerHTML = ds.map(n => `<option value="${n}">${n.replace(".txt", "")}</option>`).join("");
     if (chon) $("dsKichBan").value = chon;
-    if (ds.length) await moKichBan($("dsKichBan").value);
+    if (ds.length) await moKichBan(v("dsKichBan")); else { $("soan").value = ""; tepHienTai = null; }
   } catch (e) { $("soan").value = ""; $("soan").placeholder = "Không tải được danh sách tập: " + e.message; }
 }
-async function moKichBan(ten) {
-  const j = await (await gh(`/contents/phan_mem/${encodeURIComponent(ten)}?ref=main&t=${Date.now()}`)).json();
-  $("soan").value = b64giai(j.content); tepHienTai = ten; shaHienTai = j.sha;
-}
+async function moKichBan(ten) { const t = await docTep(duongKB(ten)); $("soan").value = t.text; tepHienTai = ten; shaHienTai = t.sha; }
 $("dsKichBan").onchange = () => moKichBan(v("dsKichBan"));
 async function luu() {
   if (!canToken() || !tepHienTai) return false;
-  const body = { message: "Sửa kịch bản " + tepHienTai, content: b64ma($("soan").value), branch: "main" };
-  if (shaHienTai) body.sha = shaHienTai;
-  const j = await (await gh(`/contents/phan_mem/${encodeURIComponent(tepHienTai)}`, { method: "PUT", body: JSON.stringify(body) })).json();
-  shaHienTai = j.content.sha; bao("Đã lưu"); return true;
+  shaHienTai = await ghiTep(duongKB(tepHienTai), $("soan").value, shaHienTai, `Sửa kịch bản ${PHIM}/${tepHienTai}`); bao("Đã lưu"); return true;
 }
 $("nutLuu").onclick = () => luu().catch(e => bao("Lỗi lưu: " + e.message));
 $("nutMoi").onclick = async () => {
   if (!canToken()) return;
-  let ten = prompt("Tên tập mới (vd: tap2)"); if (!ten) return;
-  ten = "kich_ban_" + ten.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]+/g, "_").toLowerCase() + ".txt";
+  const so = $("dsKichBan").options.length + 1;
+  let ten = prompt("Tên tập mới", "tap" + so); if (!ten) return;
+  ten = khongDau(ten).replace(/[^A-Za-z0-9]+/g, "_").toLowerCase() + ".txt";
   tepHienTai = ten; shaHienTai = null;
-  $("soan").value = "# " + ten + "\n\n[Cảnh: pho_dem | Hiền 30]\n* Nhạc: bí ẩn\nDẫn chuyện: \n";
+  const dau = tenVai()[0] || "";
+  $("soan").value = `# TẬP ${so} – \n\n[Cảnh: pho_dem | ${dau ? dau + " 30" : ""}]\n* Nhạc: bí ẩn\nDẫn chuyện: \n`;
   try { await luu(); await taiDsKichBan(ten); } catch (e) { bao("Lỗi: " + e.message); }
 };
 
 // ---------- dựng phim ----------
 async function choChay(workflow, sau, o) {
   o.style.display = "block"; let lan = 0;
-  while (lan++ < 200) {
+  while (lan++ < 300) {
     await new Promise(r => setTimeout(r, lan === 1 ? 6000 : 10000));
     const runs = (await (await gh(`/actions/workflows/${workflow}/runs?per_page=5&t=${Date.now()}`)).json()).workflow_runs.filter(r => new Date(r.created_at) >= sau);
     if (!runs.length) { o.textContent = "⏳ Đang chờ GitHub nhận lệnh…"; continue; }
     const r = runs[runs.length - 1];
     if (r.status !== "completed") {
       let buoc = "";
-      try { const jb = (await (await gh(`/actions/runs/${r.id}/jobs`)).json()).jobs[0]; const s = (jb.steps || []).find(s => s.status === "in_progress"); if (s) buoc = "\nĐang: " + s.name; } catch (e) {}
-      o.textContent = `⏳ Đang chạy (${Math.round((Date.now() - new Date(r.created_at)) / 1000)} giây)…${buoc}`; continue;
+      try { const jbs = (await (await gh(`/actions/runs/${r.id}/jobs`)).json()).jobs; const jb = jbs.find(j => j.status === "in_progress") || jbs[0]; const s = (jb.steps || []).find(s => s.status === "in_progress"); if (s) buoc = "\nĐang: " + s.name; } catch (e) {}
+      o.textContent = `⏳ Đang chạy (${Math.round((Date.now() - new Date(r.created_at)) / 60000)} phút)…${buoc}`; continue;
     }
     if (r.conclusion === "success") return true;
     o.innerHTML = `❌ Bị lỗi. <a href="${r.html_url}" target="_blank">Xem chi tiết trên GitHub</a>`; return false;
@@ -318,10 +475,10 @@ $("nutDung").onclick = async () => {
     if (loi.length) { o.textContent = "❌ Kịch bản có lỗi, sửa rồi bấm lại:\n• " + loi.slice(0, 12).join("\n• "); nut.disabled = false; return; }
     o.textContent = "Đang lưu kịch bản…"; await luu();
     const sau = new Date(Date.now() - 5000);
-    await gh("/actions/workflows/dung-phim.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { kich_ban: tepHienTai } }) });
-    o.textContent = "Đã gửi lệnh dựng phim. Thường mất 3–6 phút, cứ để trang này mở…";
+    await gh("/actions/workflows/dung-phim.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { kich_ban: `${PHIM}/${tepHienTai}` } }) });
+    o.textContent = "Đã gửi lệnh dựng phim (Full HD). Thường mất 10–15 phút, cứ để trang mở…";
     if (await choChay("dung-phim.yml", sau, o)) {
-      o.textContent = "✅ Xong! Đang tải phim…"; const ten = tepHienTai.replace(".txt", ".mp4");
+      o.textContent = "✅ Xong! Đang tải phim…"; const ten = `${PHIM}__${tepHienTai.replace(".txt", ".mp4")}`;
       await new Promise(r => setTimeout(r, 3000)); await phatPhim(ten, $("xemPhim")); o.textContent = "✅ Xong! Phim ở dưới, hoặc trong tab Phim.";
     }
   } catch (e) { o.textContent = "Lỗi: " + e.message; }
@@ -333,8 +490,13 @@ async function taiDsPhim() {
   const o = $("dsPhim");
   try {
     const ds = (await (await gh("/contents?ref=thanh-pham&t=" + Date.now())).json()).filter(f => f.name.endsWith(".mp4"));
-    o.innerHTML = ds.length ? ds.map(f => `<div><span>${f.name.replace(/^kich_ban_?/, "").replace(".mp4", "")} <span class="nho">(${(f.size / 1048576).toFixed(1)} MB)</span></span><span><button class="nut" onclick="xem('${f.name}')">Xem</button> <button class="nut" onclick="taiVe('${f.name}')">Tải về</button></span></div>`).join("") : "Chưa có phim nào.";
-  } catch (e) { o.textContent = "Không tải được: " + e.message; }
+    const tenPhim = m => { const op = [...$("chonPhim").options].find(o => o.value === m); return op ? op.textContent : m; };
+    const nhom = {};
+    for (const f of ds) { const m = f.name.includes("__") ? f.name.split("__")[0] : "(bản cũ)"; (nhom[m] = nhom[m] || []).push(f); }
+    const thuTu = Object.keys(nhom).sort((a, b) => (b === PHIM) - (a === PHIM));
+    o.innerHTML = ds.length ? thuTu.map(m => `<h3>${esc(m === "(bản cũ)" ? "Bản cũ" : tenPhim(m))}</h3>` + nhom[m].sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true })).map(f =>
+      `<div><span>${esc(f.name.replace(/^.*__/, "").replace(/^kich_ban_?/, "").replace(".mp4", ""))} <span class="nho">(${(f.size / 1048576).toFixed(1)} MB)</span></span><span><button class="nut" onclick="xem('${f.name}')">Xem</button> <button class="nut" onclick="taiVe('${f.name}')">Tải về</button></span></div>`).join("")).join("") : "Chưa có phim nào.";
+  } catch (e) { o.textContent = e.status === 404 ? "Chưa có phim nào." : "Không tải được: " + e.message; }
 }
 async function xem(ten) { bao("Đang tải phim…"); try { await phatPhim(ten, $("xemPhim2")); } catch (e) { bao("Lỗi: " + e.message); } }
 async function taiVe(ten) {
@@ -347,20 +509,22 @@ async function taiVe(ten) {
 $("vLoai").onchange = () => $("vMauO").style.display = v("vLoai") === "tư thế" ? "" : "none";
 $("nutVe").onclick = async () => {
   if (!canToken()) return;
-  const loai = v("vLoai"), ten = v("vTen").toLowerCase().replace(/[^a-z0-9_]/g, "_"), mota = v("vMoTa");
+  const loai = v("vLoai"), mota = v("vMoTa");
+  let ten = khongDau(v("vTen")).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
   if (!ten || !mota) return bao("Nhập tên và mô tả");
+  const ma = v("vMau"), mau = ma === "hien" ? "hien_hien_ngam" : ma === "kela" ? "kela_ngam" : ((LIB[ma] && LIB[ma].mau) || ma + "_tao");
+  const tenThat = loai === "nền" ? (ten.startsWith("nen_") ? ten : "nen_" + ten) : (ten.startsWith(ma + "_") ? ten : ma + "_" + ten);
+  const muc = loai === "tư thế"
+    ? `\n## ${tenThat} | mẫu: ${mau} | loại: đơn\nVẽ đúng nhân vật trong ảnh mẫu (giữ nguyên khuôn mặt, kiểu tóc, quần áo, màu sắc và nét vẽ), phong cách hoạt hình 2D kiểu truyện tranh động Trung Quốc, nét viền đậm, màu phẳng. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, giữa khung, nền trắng trơn hoàn toàn, không chữ, miệng ngậm. Tư thế: ${mota}\n\n## ${tenThat}_mo | mẫu: ${tenThat} | loại: đơn\nGiữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.\n`
+    : `\n## ${tenThat} | mẫu: | loại: nền\n{NEN} ${mota}\n`;
   const o = $("ttVe"), nut = $("nutVe"); nut.disabled = true; o.style.display = "block";
   try {
-    const ma = maNV(v("vMau")), mau = { hien: "hien_hien_ngam", kela: "kela_ngam" }[ma] || (ma + "_tao");
-    const muc = loai === "tư thế"
-      ? `\n## ${ten} | mẫu: ${mau} | loại: đơn\nVẽ đúng nhân vật trong ảnh mẫu (giữ nguyên khuôn mặt, kiểu tóc, quần áo, màu sắc và nét vẽ), phong cách hoạt hình 2D kiểu truyện tranh động Trung Quốc, nét viền đậm, màu phẳng. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, giữa khung, nền trắng trơn hoàn toàn, không chữ, miệng ngậm. Tư thế: ${mota}\n`
-      : loai === "nền" ? `\n## ${ten.startsWith("nen_") ? ten : "nen_" + ten} | mẫu: | loại: nền\n{NEN} ${mota}\n` : `\n## ${ten} | mẫu: | loại: đơn\n{TAO} ${mota}\n`;
-    const tenThat = loai === "nền" && !ten.startsWith("nen_") ? "nen_" + ten : ten;
     o.textContent = "Đang thêm vào danh sách…";
-    const j = await (await gh("/contents/danh_sach_hinh.txt?ref=main&t=" + Date.now())).json();
-    await gh("/contents/danh_sach_hinh.txt", { method: "PUT", body: JSON.stringify({ message: "Thêm hình " + tenThat, content: b64ma(b64giai(j.content) + muc), sha: j.sha, branch: "main" }) });
+    const t = await docTep("danh_sach_hinh.txt");
+    if (t.text.includes(`## ${tenThat} |`)) throw new Error("Tên hình đã có, đặt tên khác");
+    await ghiTep("danh_sach_hinh.txt", t.text + muc, t.sha, "Thêm hình " + tenThat);
     const sau = new Date(Date.now() - 5000);
-    await gh("/actions/workflows/ve-kho-hinh.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { gioi_han: "1", chi_ve: tenThat } }) });
+    await gh("/actions/workflows/ve-kho-hinh.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { gioi_han: "2", chi_ve: loai === "nền" ? tenThat : tenThat + "," + tenThat + "_mo" } }) });
     o.textContent = "Đã gửi cho Gemini vẽ…";
     if (await choChay("ve-kho-hinh.yml", sau, o)) { o.textContent = "✅ Vẽ xong: " + tenThat; await taiDanhMuc(); }
   } catch (e) { o.textContent = "Lỗi: " + e.message; }
@@ -368,24 +532,24 @@ $("nutVe").onclick = async () => {
 };
 
 // ---------- viết với AI ----------
-async function laySoTay() { return await (await fetch(RAW + "SO_TAY_BIEN_KICH.md?t=" + Date.now())).text(); }
+async function laySoTay() { try { return (await docTep(`du_an/${PHIM}/SO_TAY.md`)).text; } catch (e) { return await (await fetch(RAW + "SO_TAY_BIEN_KICH.md?t=" + Date.now())).text(); } }
 async function chep(text) {
   try { await navigator.clipboard.writeText(text); bao("Đã sao chép"); }
   catch (e) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); bao("Đã sao chép"); }
 }
 $("nutTaiSoTay").onclick = async () => {
   const url = URL.createObjectURL(new Blob([await laySoTay()], { type: "text/markdown" }));
-  const a = document.createElement("a"); a.href = url; a.download = "SO_TAY_BIEN_KICH.md"; document.body.appendChild(a); a.click(); a.remove();
+  const a = document.createElement("a"); a.href = url; a.download = `SO_TAY_${PHIM}.md`; document.body.appendChild(a); a.click(); a.remove();
 };
 $("nutChepSoTay").onclick = async () => chep(await laySoTay());
 $("nutChepLenh").onclick = () => {
   const y = v("yTuong") || "(tự nghĩ tiếp nối tập trước)";
-  chep(`Viết tập tiếp theo của phim, dài khoảng 3 phút, đúng theo sổ tay biên kịch (SO_TAY_BIEN_KICH.md): đúng cách viết, chỉ dùng bối cảnh và tư thế có trong danh sách, nhân vật chỉ nói khi đang ở tư thế có 🗣. Ý tưởng tập này: ${y}\nTrả về một khối code duy nhất chứa toàn bộ kịch bản.`);
+  chep(`Viết tập tiếp theo của phim "${(cfPhim && cfPhim.ten) || PHIM}", dài khoảng 6 phút, đúng theo sổ tay biên kịch: đúng cách viết, chỉ dùng bối cảnh, diễn viên và tư thế có trong sổ tay, nhân vật chỉ nói khi đang ở tư thế có 🗣. Ý tưởng tập này: ${y}\nTrả về một khối code duy nhất chứa toàn bộ kịch bản.`);
 };
 
 // ---------- kiểm tra kịch bản trước khi dựng ----------
 function kiemTra(text) {
-  const loi = [], nenCo = new Set([...danhMuc.nen.map(n => n.replace(/^nen_/, "")), "pho_dem", "van_phong"]);
+  const loi = [], nenCo = new Set([...danhMuc.nen.map(n => n.replace(/^nen_/, "")), "pho_dem", "van_phong", "bo_ke"]);
   let coMat = new Set(), canh = 0;
   text.split("\n").forEach((d, i) => {
     d = d.trim(); if (!d || d.startsWith("#")) return;
@@ -395,22 +559,29 @@ function kiemTra(text) {
       if (!nenCo.has(m[1].trim())) loi.push(`Dòng ${i + 1}: không có bối cảnh "${m[1].trim()}"`);
       m[2].split(",").map(x => x.trim()).filter(Boolean).forEach(p => {
         const ten = p.replace(/\s+-?\d+$/, "").trim(); coMat.add(ten);
-        if (!maNV(ten)) loi.push(`Dòng ${i + 1}: không có nhân vật "${ten}"`);
+        if (!maCua(ten)) loi.push(`Dòng ${i + 1}: phim chưa có vai "${ten}" (thêm ở tab Diễn viên)`);
       });
       return;
     }
     m = d.match(/^\*\s*([^:]+):\s*(.*)$/);
     if (m) {
-      const ai = m[1].trim(); if (["Máy quay", "Nhạc", "Hiệu ứng"].includes(ai)) return;
+      const ai = m[1].trim();
+      if (ai === "Máy quay") { if (!MAY_QUAY.includes(m[2].trim())) loi.push(`Dòng ${i + 1}: góc máy "${m[2].trim()}" không có`); return; }
+      if (["Nhạc", "Hiệu ứng"].includes(ai)) return;
       if (!coMat.has(ai)) { loi.push(`Dòng ${i + 1}: "${ai}" chưa có trong dòng [Cảnh: ...]`); return; }
       m[2].split(",").map(x => x.trim()).filter(Boolean).forEach(dt => {
         if (/^đi tới\s*-?\d+$/.test(dt) || dt === "rung") return;
-        const ok = (TU_THE_SAN[ai] || TU_THE_SAN[TEN_NV[maNV(ai)]] || []).includes(dt) || (danhMuc.tu_the[maNV(ai)] || []).includes(dt) || dt === maNV(ai) + "_tao";
-        if (!ok) loi.push(`Dòng ${i + 1}: "${ai}" không có tư thế "${dt}"`);
+        if (!tuTheCua(ai).includes(dt) && dt !== maCua(ai) + "_tao") loi.push(`Dòng ${i + 1}: "${ai}" không có tư thế "${dt}"`);
       });
       return;
     }
-    if (!canh && /^[^:]+:/.test(d)) loi.push(`Dòng ${i + 1}: lời thoại nằm trước dòng [Cảnh: ...] đầu tiên`);
+    m = d.match(/^([^:(]+?)\s*(\(([^)]*)\))?\s*:/);
+    if (m) {
+      if (!canh) { loi.push(`Dòng ${i + 1}: lời thoại nằm trước dòng [Cảnh: ...] đầu tiên`); return; }
+      const ai = m[1].trim(), kieu = (m[3] || "").trim();
+      if (ai !== "Dẫn chuyện" && !maCua(ai) && !chiGiong().includes(ai)) loi.push(`Dòng ${i + 1}: phim chưa có vai "${ai}"`);
+      else if (maCua(ai) && !coMat.has(ai) && !["điện thoại", "ngoài hình"].includes(kieu)) loi.push(`Dòng ${i + 1}: "${ai}" nói nhưng không có trong cảnh (thêm vào dòng [Cảnh] hoặc ghi "(điện thoại)")`);
+    }
   });
   return loi;
 }
@@ -419,15 +590,18 @@ function kiemTra(text) {
 $("nutLuuToken").onclick = async () => {
   try { localStorage.setItem("gh_token", v("token")); } catch (e) {}
   const o = $("ttToken"); o.style.display = "block"; o.textContent = "Đang kiểm tra…";
-  try { const j = await (await gh("")).json(); o.textContent = j.permissions && j.permissions.push ? "✅ Kết nối thành công với " + j.full_name : "⚠️ Mã chưa có quyền ghi (Contents: Read and write)"; taiDsKichBan(); }
+  try { const j = await (await gh("")).json(); o.textContent = j.permissions && j.permissions.push ? "✅ Kết nối thành công với " + j.full_name : "⚠️ Mã chưa có quyền ghi (Contents: Read and write)"; khoiDong(); }
   catch (e) { o.textContent = "❌ Mã không đúng hoặc thiếu quyền: " + e.message; }
 };
 $("nutXoaToken").onclick = () => { try { localStorage.removeItem("gh_token"); } catch (e) {} $("token").value = ""; bao("Đã xóa mã"); };
 
 // ---------- khởi động ----------
+async function khoiDong() {
+  await taiLib(); await taiDanhMuc();
+  if (token()) await taiDsDuAn(); else { $("soan").placeholder = "Vào tab Cài đặt để kết nối GitHub (làm một lần), sau đó phim và các tập sẽ hiện ở đây."; }
+}
 $("token").value = token();
-taiDanhMuc();
-if (token()) taiDsKichBan(); else { $("soan").placeholder = "Vào tab Cài đặt để kết nối GitHub (làm một lần), sau đó các tập phim sẽ hiện ở đây."; }
+khoiDong();
 </script>
 </body>
 </html>

@@ -39,6 +39,15 @@ IDLE = """Vẽ sprite sheet CHÍNH XÁC 2 cột x 2 hàng, 4 ô bằng nhau; m�
 dưới phải: mắt mở miệng mở lớn khi nói, không đổi biểu cảm. Nền trắng #FFFFFF, không chữ, số, bóng hay đường phân ô,
 chừa ít nhất 7% biên từng ô, người cao khoảng 82% ô."""
 
+def mau_cua(ma):
+    """Ảnh mẫu để vẽ dáng đi / nháy mắt: có sẵn cho nhân vật cũ, nhân vật mới lấy từ kho chung xuong/nhan_vat.json."""
+    if ma in SAMPLES: return SAMPLES[ma]
+    lib=json.loads((ROOT/"xuong"/"nhan_vat.json").read_text(encoding="utf-8"))
+    if ma not in lib: raise KeyError(f"Chưa có nhân vật '{ma}' trong xuong/nhan_vat.json")
+    mau=lib[ma].get("mau") or ma+"_tao"
+    di=f"{ma}_bang_3" if tim_mau(f"{ma}_bang_3") else mau
+    return (di, mau, mau+".png")
+
 def split_sheet(im, rows, cols):
     """Extract disconnected silhouettes, independent of the position of a drawn grid."""
     im=im.convert("RGB"); a=np.asarray(im).astype(np.int16)
@@ -86,7 +95,7 @@ def make(ma, force=False):
         if all((OUT/f).is_file() for k in ("walk","idle") for f in old.get(k,{}).get("frames",[])) and all(old.get(k,{}).get("frames") for k in ("walk","idle")):
             print("Đã có pack, dùng lại"); return
     if not KHOA: raise RuntimeError("Thiếu GEMINI_API_KEY")
-    walk,idle,pose=SAMPLES[ma]
+    walk,idle,pose=mau_cua(ma)
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp)
         manifest={"version":1,"review":"pending_visual_review"}
@@ -138,7 +147,11 @@ def make(ma, force=False):
 
 if __name__=="__main__":
     cli=argparse.ArgumentParser()
-    cli.add_argument("--character",choices=SAMPLES,default="hien")
+    cli.add_argument("--character",default="hien",help="mã nhân vật, nhiều mã cách nhau dấu phẩy")
     cli.add_argument("--force",action="store_true")
     a=cli.parse_args()
-    make(a.character,a.force)
+    loi=[]
+    for ma in [x.strip() for x in a.character.split(",") if x.strip()]:
+        try: make(ma,a.force)
+        except Exception as e: print("Không vẽ được dáng đi cho",ma,":",e,flush=True); loi.append(ma)
+    if loi: sys.exit("Lỗi: "+", ".join(loi))

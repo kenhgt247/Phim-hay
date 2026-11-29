@@ -1,14 +1,9 @@
 name: Vẽ bộ chuyển động AI
 on:
-  push:
-    branches: [phim-hay-2.0]
-    paths: [cong_cu/ve_chuyen_dong.py]
   workflow_dispatch:
     inputs:
       character:
-        description: "Nhân vật"
-        type: choice
-        options: [hien, kela, lan, tung]
+        description: "Mã nhân vật (nhiều mã cách nhau dấu phẩy)"
         default: hien
       force:
         description: "Vẽ lại (phát sinh phí API)"
@@ -22,7 +17,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   motion:
-    if: github.ref == 'refs/heads/phim-hay-2.0'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
