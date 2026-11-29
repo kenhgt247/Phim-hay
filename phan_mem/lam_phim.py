@@ -134,7 +134,7 @@ THAY_ANH = {"hien_bang_ngoi_3.png": "hien_ngoi_ghe.png"}   # tư thế cũ lỗi
 TU_THE_THUONG = {"hiền", "lạnh", "thường", "đứng"}
 # hình "đang nghe" của các nhân vật này còn quay thẳng ra máy quay -> tạm dùng dáng nói (đã xoay 3/4) khi nghe,
 # bỏ khỏi danh sách khi Gemini vẽ lại hình nghe đúng góc
-NGHE_TAM_DUNG_NOI = {"me", "minh", "ngoc"}            # tư thế đứng mặc định, được phép tự xoay
+NGHE_TAM_DUNG_NOI = {"minh"}            # tư thế đứng mặc định, được phép tự xoay
 def ma_nv(ten):
     ten = TEN_KHAC.get(ten, ten)
     return MA_GOC.get(ten) or MA_NV.get(ten)
