@@ -1,47 +1,158 @@
 name: Dựng phim
+run-name: Dựng phim – ${{ inputs.kich_ban }} – ${{ inputs.ma_viec }}
 
 on:
   workflow_dispatch:
     inputs:
       kich_ban:
-        description: "Tên file kịch bản trong thư mục phan_mem (nhiều tập thì cách nhau dấu phẩy)"
+        description: "Tên kịch bản (nhiều tập cách nhau dấu phẩy)"
         default: "kich_ban_tap1.txt"
+      quality:
+        description: "Độ phân giải"
+        type: choice
+        options: [1080p, 720p, nhanh]
+        default: 1080p
+      preview:
+        description: "Xem trước không tạo giọng"
+        type: boolean
+        default: false
+      ma_viec:
+        description: "Mã công việc (tùy chọn)"
+        default: ""
 
 permissions:
   contents: write
 
-concurrency:
-  group: ghi-vao-kho
-
 jobs:
-  dung:
+  chuan_bi:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    outputs:
+      ds: ${{ steps.ds.outputs.ds }}
+    steps:
+      - id: ds
+        env:
+          KICH_BAN: ${{ inputs.kich_ban }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="["
+          IFS=',' read -ra files <<< "$KICH_BAN"
+          for kb in "${files[@]}"; do
+            kb="$(echo "$kb" | xargs)"
+            [[ "$kb" =~ ^[a-zA-Z0-9_-]+\.txt$ ]] || { echo "Tên file không hợp lệ: $kb"; exit 1; }
+            out="$out\"$kb\","
+          done
+          echo "ds=${out%,}]" >> "$GITHUB_OUTPUT"
+
+  dung:
+    needs: chuan_bi
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        kb: ${{ fromJSON(needs.chuan_bi.outputs.ds) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core && break; echo 'thử lại...'; sleep 20; done; which ffmpeg
-      - run: for i in 1 2 3; do pip install vieneu pillow numpy scipy && break; sleep 20; done
-      - name: Dựng phim (giọng VieNeu + hình) và lưu vào thư mục phim/
+      - run: |
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core && break; sleep 10; done
+      - run: pip install pillow numpy scipy opencv-python-headless
+      - if: ${{ !inputs.preview }}
+        run: pip install vieneu
+      - uses: actions/cache@v4
+        if: ${{ !inputs.preview }}
+        with:
+          path: phan_mem/_cache_giong
+          key: speech-v1-${{ runner.os }}-${{ github.run_id }}-${{ matrix.kb }}
+          restore-keys: speech-v1-${{ runner.os }}-
+      - uses: actions/cache@v4
+        if: ${{ !inputs.preview }}
+        with:
+          path: ~/rhubarb
+          key: rhubarb-1.14.0
+      - name: Cài Rhubarb Lip Sync (hình miệng theo âm)
+        if: ${{ !inputs.preview }}
+        shell: bash
         run: |
-          git config user.name "kho-hinh-bot"
-          git config user.email "kho-hinh-bot@users.noreply.github.com"
-          loi=0
-          for kb in $(echo "${{ inputs.kich_ban }}" | tr ',' ' '); do
-            ten=$(basename "$kb" .txt)
-            echo "===== $ten ====="
-            if python phan_mem/lam_phim.py "phan_mem/$kb"; then
-              mv "phan_mem/${ten}.mp4" "phim/${ten}.mp4"
-              git add phim && git commit -q -m "Dựng phim ${ten}" && git pull --rebase -q && git push -q
-            else
-              echo "❌ $ten bị lỗi"; loi=1
-            fi
-          done
-          exit $loi
+          set -euo pipefail
+          if [ ! -d ~/rhubarb ]; then
+            for i in 1 2 3; do curl -fsSL -o /tmp/rh.zip https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip && break; sleep 5; done
+            mkdir -p ~/rhubarb && unzip -q /tmp/rh.zip -d ~/rhubarb
+          fi
+          exe=$(find ~/rhubarb -type f -name rhubarb | head -1)
+          chmod +x "$exe"; "$exe" --version
+          echo "RHUBARB=$exe" >> "$GITHUB_ENV"
+      - name: Kiểm tra và dựng phim
+        env:
+          KB: ${{ matrix.kb }}
+          QUALITY: ${{ inputs.quality }}
+          PREVIEW: ${{ inputs.preview }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ket_qua
+          test -f "phan_mem/$KB"
+          python phan_mem/lam_phim.py "phan_mem/$KB" --check
+          args=(--quality "$QUALITY")
+          if [[ "$PREVIEW" == "true" ]]; then args+=(--preview); fi
+          python phan_mem/lam_phim.py "phan_mem/$KB" "${args[@]}" --output "ket_qua/${KB%.txt}.mp4"
+          ffprobe -v error -show_entries stream=codec_type,width,height -of json "ket_qua/${KB%.txt}.mp4"
       - uses: actions/upload-artifact@v4
         with:
-          name: phim
-          path: phim/*.mp4
-          if-no-files-found: ignore
+          name: phim-${{ matrix.kb }}
+          path: ket_qua/*.mp4
+          if-no-files-found: error
+
+  luu:
+    needs: dung
+    if: ${{ always() && needs.dung.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ghi-vao-kho
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: phim-*
+          path: ket_qua
+          merge-multiple: true
+      - name: Lưu phim thành phẩm vào nhánh thanh-pham (main, phim có giọng)
+        if: ${{ github.ref == 'refs/heads/main' && !inputs.preview }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls ket_qua/*.mp4
+          git config user.name "kho-hinh-bot"
+          git config user.email "kho-hinh-bot@users.noreply.github.com"
+          mkdir -p /tmp/tp
+          if git ls-remote --exit-code origin thanh-pham >/dev/null 2>&1; then
+            git fetch --depth 1 origin thanh-pham && git --work-tree=/tmp/tp checkout FETCH_HEAD -- . 2>/dev/null || true
+          fi
+          cp ket_qua/*.mp4 /tmp/tp/
+          cd /tmp/tp && rm -rf .git && git init -q -b thanh-pham && git add -A
+          git -c user.name=kho-hinh-bot -c user.email=kho-hinh-bot@users.noreply.github.com commit -qm "Phim thành phẩm (${{ github.run_id }})"
+          url="$(git -C "$GITHUB_WORKSPACE" remote get-url origin)"
+          auth="$(git -C "$GITHUB_WORKSPACE" config --get http.https://github.com/.extraheader)"
+          for i in 1 2 3; do git -c http.https://github.com/.extraheader="$auth" push -f "$url" thanh-pham && break; sleep 10; done
+      - name: Đẩy phim thử sang nhánh xem-thu (nhánh thử nghiệm)
+        if: ${{ github.ref != 'refs/heads/main' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "kho-hinh-bot"
+          git config user.email "kho-hinh-bot@users.noreply.github.com"
+          mkdir -p /tmp/xt && cp ket_qua/*.mp4 /tmp/xt/
+          if git ls-remote --exit-code origin xem-thu >/dev/null 2>&1; then
+            git fetch --depth 1 origin xem-thu && git checkout -f -B xem-thu FETCH_HEAD
+          else
+            git checkout --orphan xem-thu && git rm -rq --cached . && git clean -fdq
+          fi
+          cp /tmp/xt/*.mp4 .
+          git add *.mp4
+          git commit -m "Phim thử ${{ github.run_id }}" || true
+          for i in 1 2 3; do git push origin xem-thu && break; sleep 5; git pull --rebase origin xem-thu || true; done

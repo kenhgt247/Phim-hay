@@ -131,6 +131,8 @@ def main():
             try:
                 du_lieu = goi_api(h["lenh"], mau, khung, co)
                 Image.open(io.BytesIO(du_lieu)).convert("RGB").save(ra)
+                cu = os.path.join(os.path.dirname(os.path.dirname(ra)), "tach", os.path.basename(ra))
+                if os.path.exists(cu): os.remove(cu)   # vẽ lại thì tách nền lại
                 print(f"  xong: kho/goc/{ten}.png"); da_ve += 1; break
             except Exception as e:
                 print(f"  lỗi lần {lan + 1}: {e}")

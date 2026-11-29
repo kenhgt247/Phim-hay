@@ -49,7 +49,7 @@ def main():
         ten = f[:-4]; loai = ds.get(ten, {}).get("loai", "đơn"); src = os.path.join(KHO_GOC, f)
         if loai == "nền": continue
         dau = os.path.join(TACH, ten + ".png")
-        if os.path.exists(dau) and os.path.getmtime(dau) >= os.path.getmtime(src): continue
+        if os.path.exists(dau): continue   # đã tách rồi (có thể đã chỉnh tay) – chỉ tách hình mới hoặc vừa vẽ lại
         r = xoa_nen(Image.open(src)); a = np.asarray(r).copy()
         vat = a[..., 3] > 40
         nhan, n = ndimage.label(ndimage.binary_dilation(vat, iterations=4))

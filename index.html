@@ -306,7 +306,7 @@ async function choChay(workflow, sau, o) {
   }
 }
 async function phatPhim(ten, vid) {
-  const r = await gh(`/contents/phim/${encodeURIComponent(ten)}?ref=main&t=${Date.now()}`, { headers: { Accept: "application/vnd.github.raw" } });
+  const r = await gh(`/contents/${encodeURIComponent(ten)}?ref=thanh-pham&t=${Date.now()}`, { headers: { Accept: "application/vnd.github.raw" } });
   const url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: "video/mp4" }));
   vid.src = url; vid.style.display = "block"; vid.dataset.ten = ten; return url;
 }
@@ -332,7 +332,7 @@ $("nutDung").onclick = async () => {
 async function taiDsPhim() {
   const o = $("dsPhim");
   try {
-    const ds = (await (await gh("/contents/phim?ref=main&t=" + Date.now())).json()).filter(f => f.name.endsWith(".mp4"));
+    const ds = (await (await gh("/contents?ref=thanh-pham&t=" + Date.now())).json()).filter(f => f.name.endsWith(".mp4"));
     o.innerHTML = ds.length ? ds.map(f => `<div><span>${f.name.replace(/^kich_ban_?/, "").replace(".mp4", "")} <span class="nho">(${(f.size / 1048576).toFixed(1)} MB)</span></span><span><button class="nut" onclick="xem('${f.name}')">Xem</button> <button class="nut" onclick="taiVe('${f.name}')">Tải về</button></span></div>`).join("") : "Chưa có phim nào.";
   } catch (e) { o.textContent = "Không tải được: " + e.message; }
 }
