@@ -1,0 +1,25 @@
+name: Giọng phim người que
+on:
+  push:
+    branches: [nguoi-que-giong]
+    paths: ["nguoi_que/**/loi.json", "nguoi_que/doc_loi.py", ".github/workflows/nguoi-que-giong.yml"]
+permissions:
+  contents: write
+jobs:
+  doc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break; sleep 10; done
+      - run: for i in 1 2 3; do pip install vieneu faster-whisper && break; sleep 20; done
+      - run: for d in nguoi_que/tap*/; do python nguoi_que/doc_loi.py "$d"; done
+      - name: Lưu giọng vào nhánh này
+        run: |
+          git config user.name "kho-hinh-bot"
+          git config user.email "kho-hinh-bot@users.noreply.github.com"
+          git add nguoi_que
+          git diff --cached --quiet || (git commit -m "Giọng đọc phim người que" && git push)
