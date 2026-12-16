@@ -6,7 +6,7 @@ Cách dùng:   python lam_phim.py du_an/hai_mat/kich_ban/tap1.txt
 - Chưa có: ra bản XEM TRƯỚC không tiếng.
 Cần: Python 3, Pillow, numpy, scipy, ffmpeg.
 """
-import json, os, re, sys, math, subprocess, wave, hashlib, tempfile, argparse, time
+import json, os, re, sys, math, subprocess, wave, hashlib, tempfile, argparse, time, unicodedata
 from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 import numpy as np
@@ -141,11 +141,22 @@ def mo_ta_tu_the():
         except Exception: pass
     return _mo_ta
 
-def tu_the_cua(cf, ten_tt):
-    """Tư thế theo tên đặt sẵn, hoặc theo tên ảnh trong kho (vd. hien_bang_lanh_3)."""
+def ma_hoa(s):
+    """Viết không dấu, chữ thường, nối bằng gạch dưới: "Bế cháu" -> "be_chau" (giống trang web)."""
+    s = unicodedata.normalize("NFD", s.replace("đ", "d").replace("Đ", "D"))
+    s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn").lower()
+    return re.sub(r"[^a-z0-9]+", "_", s).strip("_")
+
+def tu_the_cua(cf, ten_tt, ten_nv=None):
+    """Tư thế theo tên đặt sẵn, hoặc theo tên ảnh trong kho (vd. hien_bang_lanh_3).
+    Tư thế viết bằng lời (vd. "bế cháu") thì tìm hình <mã nhân vật>_<tư thế không dấu> do nút "Làm hết" vẽ."""
     if ten_tt in cf: return cf[ten_tt]
     ten_anh = ten_tt.replace(".png", "")
-    tim_file(ten_anh + ".png")
+    try: tim_file(ten_anh + ".png")
+    except FileNotFoundError:
+        ma = ma_nv(ten_nv) if ten_nv else None
+        if not ma or not ma_hoa(ten_tt) or not co_anh(f"{ma}_{ma_hoa(ten_tt)}.png"): raise
+        return (f"{ma}_{ma_hoa(ten_tt)}.png", None, 0.80 if ten_tt.strip().lower().startswith(("ngồi", "nằm")) else 1.0)
     if "_mat_" in ten_anh: return {"mat": ten_anh + ".png"}
     if ten_anh + ".png" in THAY_ANH and co_anh(THAY_ANH[ten_anh + ".png"]):
         return (THAY_ANH[ten_anh + ".png"], None, 0.80)
@@ -196,7 +207,13 @@ def mo_cua(ngam):
 def lay_canh(ten):
     if ten in BOI_CANH: return BOI_CANH[ten]
     ten_anh = ten if ten.startswith(("nen_", "bg_")) else "nen_" + ten
-    tim_file(ten_anh + ".png"); k = ten_anh.replace("nen_", "")
+    try: tim_file(ten_anh + ".png")
+    except FileNotFoundError:
+        # bối cảnh viết bằng lời (vd. "sân nhà bố buổi chiều") -> nen_san_nha_bo_buoi_chieu
+        if not ma_hoa(ten): raise
+        if ma_hoa(ten) in BOI_CANH: return BOI_CANH[ma_hoa(ten)]
+        ten_anh = "nen_" + ma_hoa(ten); tim_file(ten_anh + ".png")
+    k = ten_anh.replace("nen_", "")
     BOI_CANH[ten] = {"anh": ten_anh + ".png", "chan": 0.93, "cao_nv": 0.55, "khung": 1.0,
                      "mau": CANH_DEM.get(k, (1.0, 0.98, 0.95)), "am_nen": "pho_dem" if k in ("bo_ke", "quan_nhau") else None}
     return BOI_CANH[ten]
@@ -469,7 +486,7 @@ def kiem_tra(ds):
                         except Exception as e: loi.append(f"Cảnh {i}: thiếu ảnh đi của '{ai}': {e}")
                     continue
                 if dt == "rung": continue
-                try: tu_the_cua(lay_nv(ai), dt)
+                try: tu_the_cua(lay_nv(ai), dt, ai)
                 except Exception: loi.append(f"Cảnh {i}: '{ai}' không có tư thế '{dt}'")
     if loi:
         print("\n❌ KỊCH BẢN CÓ LỖI, chưa dựng được:\n  - " + "\n  - ".join(loi)); sys.exit(1)
@@ -655,7 +672,7 @@ def dung(ds, kb, tam, preview=False, output=None):
                         huong = "phải" if x1 > x0 else "trái"
                 tu_the = [tt_ for (a, tt_) in n["tu_the"] if a <= tt][-1]
                 co_tt = 1.0
-                tte = tu_the_cua(cf, tu_the)
+                tte = tu_the_cua(cf, tu_the, ten)
                 if dang_di is None and isinstance(tte, dict):
                     mat_shot = tte["mat"]; mat_ai = ten
                     if loi and loi["ai"] == ten and loi["t0"] <= tt < loi["t1"] and not im_lang(loi["noi"]):

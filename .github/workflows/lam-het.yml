@@ -1,0 +1,42 @@
+name: Làm hết
+run-name: Làm hết – ${{ inputs.kich_ban }}
+
+# Nút "▶ Làm hết" trên trang web: vẽ hình còn thiếu (nếu có) rồi tạo giọng và dựng phim, một lần bấm.
+# Trang web đã kiểm tra kịch bản và hỏi anh trước khi gửi danh sách hình cần vẽ (vẽ hình tốn tiền Gemini).
+# Bước nào lỗi thì bấm "Chạy tiếp": hình đã vẽ được giữ lại và bỏ qua, không vẽ lại.
+on:
+  workflow_dispatch:
+    inputs:
+      kich_ban:
+        description: "Kịch bản: phim/tập (vd hai_mat/tap1.txt)"
+        required: true
+      chi_ve:
+        description: "Hình còn thiếu cần vẽ (tên, cách nhau dấu phẩy). Để trống = không vẽ gì, chỉ dựng phim"
+        default: ""
+      gioi_han:
+        description: "Vẽ tối đa bao nhiêu hình"
+        default: "0"
+
+permissions:
+  contents: write
+
+jobs:
+  ve:
+    if: ${{ inputs.chi_ve != '' }}
+    uses: ./.github/workflows/ve-kho-hinh.yml
+    with:
+      gioi_han: ${{ inputs.gioi_han }}
+      chi_ve: ${{ inputs.chi_ve }}
+      bao_loi: true
+    secrets: inherit
+
+  dung:
+    needs: ve
+    if: ${{ always() && (needs.ve.result == 'success' || needs.ve.result == 'skipped') }}
+    uses: ./.github/workflows/dung-phim.yml
+    with:
+      kich_ban: ${{ inputs.kich_ban }}
+      quality: 1080p
+      preview: false
+      lay_moi_nhat: true
+    secrets: inherit

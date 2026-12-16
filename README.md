@@ -25,3 +25,13 @@ Kho này tự vẽ hình nhân vật và bối cảnh bằng Gemini API, tự t�
 3. Chờ chạy xong (dấu tích xanh), mở `kho/xem_truoc.png` để xem.
 
 **Vẽ lại hình xấu:** Run workflow, gõ tên hình vào ô "Vẽ lại" (vd: `hien_bang_dung`).
+
+## Nút "▶ Làm hết" (trang web, tab Kịch bản)
+Một lần bấm: kiểm tra kịch bản → vẽ hình còn thiếu → tạo giọng → dựng phim.
+1. Tư thế hoặc bối cảnh chưa có trong kho thì viết bằng lời, ví dụ `* Bố: bế cháu` hoặc `[Cảnh: sân nhà bố buổi chiều | Bố 40]`.
+2. Bấm **▶ Làm hết**. Trang liệt kê hình còn thiếu và số hình phải vẽ. **Chưa vẽ gì cho tới khi anh bấm "Đồng ý, làm hết"** (vẽ hình tốn tiền Gemini; tối đa 20 hình một lần).
+3. Hình vẽ theo ảnh mẫu của nhân vật (giữ đúng mặt), mỗi tư thế 2 hình (ngậm miệng, mở miệng). Tên hình = mã nhân vật + tư thế không dấu, vd `bo_be_chau`, `nen_san_nha_bo_buoi_chieu`.
+4. Mỗi hình vẽ lỗi tự thử lại 3 lần; cài giọng và dựng phim lỗi cũng tự thử lại 3 lần.
+5. Vẫn lỗi thì trang báo dừng ở bước nào và có nút **Chạy tiếp**: hình đã vẽ được giữ, không vẽ lại.
+
+Workflow: `.github/workflows/lam-het.yml` (gọi lại "Vẽ kho hình" rồi "Dựng phim").
