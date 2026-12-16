@@ -19,6 +19,25 @@ on:
       ma_viec:
         description: "Mã công việc (tùy chọn)"
         default: ""
+  # nút "Làm hết" (lam-het.yml) gọi lại workflow này sau khi vẽ xong hình còn thiếu
+  workflow_call:
+    inputs:
+      kich_ban:
+        type: string
+        required: true
+      quality:
+        type: string
+        default: 1080p
+      preview:
+        type: boolean
+        default: false
+      ma_viec:
+        type: string
+        default: ""
+      lay_moi_nhat:
+        description: "Lấy bản mới nhất của main (có hình vừa vẽ)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -55,6 +74,8 @@ jobs:
         kb: ${{ fromJSON(needs.chuan_bi.outputs.ds) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.lay_moi_nhat && 'main' || '' }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -62,7 +83,7 @@ jobs:
           for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core && break; sleep 10; done
       - run: pip install pillow numpy scipy opencv-python-headless
       - if: ${{ !inputs.preview }}
-        run: pip install vieneu
+        run: for i in 1 2 3; do pip install vieneu && break; echo "Cài VieNeu lỗi lần $i, thử lại…"; sleep 20; done; python -c "import vieneu"
       - uses: actions/cache@v4
         if: ${{ !inputs.preview }}
         with:
@@ -101,7 +122,12 @@ jobs:
           python phan_mem/lam_phim.py "$f" --check
           args=(--quality "$QUALITY")
           if [[ "$PREVIEW" == "true" ]]; then args+=(--preview); fi
-          python phan_mem/lam_phim.py "$f" "${args[@]}" --output "$ra"
+          # lỗi mạng/giọng đọc thì tự thử lại tối đa 3 lần (giọng đã tạo nằm trong bộ nhớ đệm, không làm lại)
+          for lan in 1 2 3; do
+            if python phan_mem/lam_phim.py "$f" "${args[@]}" --output "$ra"; then break; fi
+            if [ "$lan" = 3 ]; then echo "Dựng phim lỗi 3 lần liền, dừng lại."; exit 1; fi
+            echo "Dựng phim lỗi lần $lan, thử lại sau 20 giây…"; sleep 20
+          done
           ffprobe -v error -show_entries stream=codec_type,width,height -of json "$ra"
       - uses: actions/upload-artifact@v4
         with:

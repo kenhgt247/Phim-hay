@@ -79,6 +79,7 @@
           <button class="nut" id="nutMoi">+ Tập mới</button>
           <button class="nut" id="nutLuu">Lưu</button>
           <button class="nut xanh" id="nutDung">▶ Dựng phim</button>
+          <button class="nut chinh" id="nutLamHet" title="Vẽ hình còn thiếu (hỏi anh trước), tạo giọng, dựng phim – một lần bấm">▶ Làm hết</button>
         </div>
         <label>Kịch bản</label>
         <textarea id="soan" spellcheck="false" placeholder="Chọn một tập hoặc bấm + Tập mới"></textarea>
@@ -108,7 +109,7 @@
           <select id="dTuThe"></select>
         </div>
         <button class="nut" style="margin-top:8px" onclick="chenDongTac()">Chèn động tác</button>
-        <p class="nho">Mẹo: tab <b>Kho hình</b>, bấm vào hình nào là chèn tư thế đó. Hai người trong cảnh sẽ tự quay vào nhau khi nói chuyện.</p>
+        <p class="nho">Mẹo: tab <b>Kho hình</b>, bấm vào hình nào là chèn tư thế đó. Hai người trong cảnh sẽ tự quay vào nhau khi nói chuyện.<br>Tư thế hoặc bối cảnh chưa có trong kho thì viết bằng lời (vd. <b>* Bố: bế cháu</b> hay <b>[Cảnh: sân nhà bố buổi chiều | Bố 40]</b>), rồi bấm <b>▶ Làm hết</b>: phần mềm hỏi anh trước, rồi tự vẽ, tạo giọng và dựng phim.</p>
 
         <h3>Nhạc, hiệu ứng, máy quay</h3>
         <div class="hang">
@@ -244,6 +245,7 @@ const token = () => { try { return localStorage.getItem("gh_token") || ""; } cat
 function bao(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 2600); }
 const b64ma = s => btoa(unescape(encodeURIComponent(s))), b64giai = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
 const khongDau = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+const maHoa = s => khongDau(s).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");   // giống ma_hoa() trong lam_phim.py
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 async function gh(duong, opt = {}) {
@@ -485,6 +487,89 @@ $("nutDung").onclick = async () => {
   nut.disabled = false;
 };
 
+// ---------- nút Làm hết: kiểm tra → (anh đồng ý) vẽ hình còn thiếu → tạo giọng, dựng phim ----------
+const TOI_DA_HINH = 20;
+function khoaNut(khoa) { $("nutLamHet").disabled = khoa; $("nutDung").disabled = khoa; }
+async function lamHet() {
+  if (!canToken() || !tepHienTai) return;
+  const o = $("ttDung"); khoaNut(true); o.style.display = "block";
+  try {
+    o.textContent = "Đang kiểm tra kịch bản…";
+    await taiDanhMuc();   // lấy kho mới nhất (có hình vừa vẽ ở lần trước)
+    const thieu = { nen: new Map(), tuThe: new Map() };
+    const loi = kiemTra($("soan").value, thieu);
+    if (loi.length) { o.textContent = "❌ Kịch bản có lỗi, sửa rồi bấm lại:\n• " + loi.slice(0, 12).join("\n• "); return khoaNut(false); }
+    o.textContent = "Đang lưu kịch bản…"; await luu();
+    const soHinh = thieu.nen.size + thieu.tuThe.size * 2;   // mỗi tư thế vẽ 2 hình: ngậm miệng và mở miệng
+    if (!soHinh) { o.textContent = "✓ Đủ hình rồi, không cần vẽ thêm. Đang dựng phim…"; return await guiLamHet([], 0, o); }
+    if (soHinh > TOI_DA_HINH) {
+      o.textContent = `Kịch bản cần vẽ thêm ${soHinh} hình, nhiều hơn ${TOI_DA_HINH} hình một lần. Anh bớt tư thế hoặc bối cảnh mới, hoặc vẽ trước một phần ở tab Kho hình.`;
+      return khoaNut(false);
+    }
+    const dongNen = [...thieu.nen.values()].map(t => `• Bối cảnh: ${esc(t)}`);
+    const dongTT = [...thieu.tuThe.values()].map(x => `• ${esc(x.ai)}: ${esc(x.dt)}`);
+    o.innerHTML = `<b>Kịch bản cần vẽ thêm ${soHinh} hình bằng Gemini</b> (có tính tiền, mỗi hình vài trăm đồng tín dụng):\n${[...dongNen, ...dongTT].join("\n")}\n` +
+      `<span class="nho">Mỗi tư thế vẽ 2 hình (ngậm miệng và mở miệng). Hình được vẽ theo ảnh mẫu của nhân vật nên giữ đúng mặt.</span>\n` +
+      `<button class="nut xanh" id="nutDongY">Đồng ý, làm hết</button> <button class="nut" id="nutDeSau">Để sau</button>`;
+    $("nutDeSau").onclick = () => { o.textContent = "Đã dừng, chưa vẽ hình nào."; khoaNut(false); };
+    $("nutDongY").onclick = () => veVaDung(thieu, soHinh, o);
+  } catch (e) { o.textContent = "Lỗi: " + e.message; khoaNut(false); }
+}
+async function veVaDung(thieu, soHinh, o) {
+  try {
+    o.textContent = "Đang thêm hình vào danh sách vẽ…";
+    const t = await docTep("danh_sach_hinh.txt"); let them = "";
+    const ten = [];
+    for (const [tenThat, mota] of thieu.nen) { ten.push(tenThat); if (!t.text.includes(`## ${tenThat} |`)) them += mucNen(tenThat, mota.replace(/_/g, " ")); }
+    for (const [tenThat, x] of thieu.tuThe) { ten.push(tenThat, tenThat + "_mo"); if (!t.text.includes(`## ${tenThat} |`)) them += mucTuThe(tenThat, x.ma, x.dt); }
+    if (them) await ghiTep("danh_sach_hinh.txt", t.text + them, t.sha, `Làm hết: thêm ${ten.length} hình cho ${PHIM}/${tepHienTai}`);
+    await guiLamHet(ten, soHinh, o);
+  } catch (e) { o.textContent = "Lỗi: " + e.message; khoaNut(false); }
+}
+async function guiLamHet(dsVe, soHinh, o) {
+  const sau = new Date(Date.now() - 5000);
+  await gh("/actions/workflows/lam-het.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { kich_ban: `${PHIM}/${tepHienTai}`, chi_ve: dsVe.join(","), gioi_han: String(soHinh) } }) });
+  const kq = await theoDoiLamHet(sau, o, dsVe.length > 0);
+  if (kq === true) {
+    o.textContent = "✅ Xong! Đang tải phim…"; const ten = `${PHIM}__${tepHienTai.replace(".txt", ".mp4")}`;
+    await new Promise(r => setTimeout(r, 3000)); await phatPhim(ten, $("xemPhim")); o.textContent = "✅ Xong! Phim ở dưới, hoặc trong tab Phim.";
+    await taiDanhMuc();
+  }
+  khoaNut(false);
+}
+// Theo dõi từng bước: ✓ xong, ↻ đang chạy, ○ chờ, ✕ lỗi. Lỗi thì hiện nút "Chạy tiếp" (hình đã vẽ được giữ, không vẽ lại).
+async function theoDoiLamHet(sau, o, coVe) {
+  const BUOC = [["Vẽ hình còn thiếu", j => j.name.startsWith("ve")], ["Tạo giọng và dựng phim", j => j.name.startsWith("dung") && !/luu$/.test(j.name)], ["Lưu phim", j => /luu$/.test(j.name)]];
+  let lan = 0;
+  while (lan++ < 400) {
+    await new Promise(r => setTimeout(r, lan === 1 ? 6000 : 10000));
+    const runs = (await (await gh(`/actions/workflows/lam-het.yml/runs?per_page=5&t=${Date.now()}`)).json()).workflow_runs.filter(r => new Date(r.created_at) >= sau);
+    if (!runs.length) { o.textContent = "⏳ Đang chờ GitHub nhận lệnh…"; continue; }
+    const r = runs[runs.length - 1];
+    let jobs = [];
+    try { jobs = (await (await gh(`/actions/runs/${r.id}/jobs?per_page=50&t=${Date.now()}`)).json()).jobs; } catch (e) {}
+    const phut = Math.round((Date.now() - new Date(r.created_at)) / 60000);
+    let dungO = null;
+    const dong = BUOC.map(([ten, la], i) => {
+      if (i === 0 && !coVe) return `✓ ${ten}: đủ hình, không cần vẽ`;
+      const js = jobs.filter(la);
+      if (js.some(j => j.conclusion === "failure" || j.conclusion === "timed_out")) { if (dungO === null) dungO = ten; return `✕ ${ten}`; }
+      if (js.length && js.every(j => j.status === "completed")) return js.every(j => j.conclusion === "skipped") ? `– ${ten}: bỏ qua` : `✓ ${ten}`;
+      const dang = js.find(j => j.status === "in_progress");
+      if (dang) { const s = (dang.steps || []).find(s => s.status === "in_progress"); return `↻ ${ten}${s ? " – đang: " + s.name : ""}`; }
+      return `○ ${ten}`;
+    });
+    if (r.status !== "completed") { o.textContent = `⏳ Đang làm (${phut} phút), cứ để trang mở…\n` + dong.join("\n"); continue; }
+    if (r.conclusion === "success") return true;
+    o.innerHTML = esc(dong.join("\n")) + `\n\n<b>Dừng ở bước: ${esc(dungO || "không rõ")}</b>. Đã tự thử lại mà vẫn lỗi. Hình đã vẽ vẫn được giữ, bấm Chạy tiếp sẽ không vẽ lại.\n` +
+      `<button class="nut chinh" id="nutChayTiep">Chạy tiếp từ bước này</button> <a href="${r.html_url}" target="_blank">Xem chi tiết trên GitHub</a>`;
+    $("nutChayTiep").onclick = () => lamHet();
+    return false;
+  }
+  o.textContent = "Chạy quá lâu, anh xem trong tab Actions trên GitHub."; return false;
+}
+$("nutLamHet").onclick = () => lamHet();
+
 // ---------- danh sách phim ----------
 async function taiDsPhim() {
   const o = $("dsPhim");
@@ -506,17 +591,18 @@ async function taiVe(ten) {
 }
 
 // ---------- vẽ hình mới ----------
+const mauCua = ma => ma === "hien" ? "hien_hien_ngam" : ma === "kela" ? "kela_ngam" : ((LIB[ma] && LIB[ma].mau) || ma + "_tao");
+const mucTuThe = (tenThat, ma, mota) => `\n## ${tenThat} | mẫu: ${mauCua(ma)} | loại: đơn\nVẽ đúng nhân vật trong ảnh mẫu (giữ nguyên khuôn mặt, kiểu tóc, quần áo, màu sắc và nét vẽ), phong cách hoạt hình 2D kiểu truyện tranh động Trung Quốc, nét viền đậm, màu phẳng. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, giữa khung, nền trắng trơn hoàn toàn, không chữ, miệng ngậm. Tư thế: ${mota}\n\n## ${tenThat}_mo | mẫu: ${tenThat} | loại: đơn\nGiữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.\n`;
+const mucNen = (tenThat, mota) => `\n## ${tenThat} | mẫu: | loại: nền\n{NEN} ${mota}\n`;
 $("vLoai").onchange = () => $("vMauO").style.display = v("vLoai") === "tư thế" ? "" : "none";
 $("nutVe").onclick = async () => {
   if (!canToken()) return;
   const loai = v("vLoai"), mota = v("vMoTa");
   let ten = khongDau(v("vTen")).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
   if (!ten || !mota) return bao("Nhập tên và mô tả");
-  const ma = v("vMau"), mau = ma === "hien" ? "hien_hien_ngam" : ma === "kela" ? "kela_ngam" : ((LIB[ma] && LIB[ma].mau) || ma + "_tao");
+  const ma = v("vMau");
   const tenThat = loai === "nền" ? (ten.startsWith("nen_") ? ten : "nen_" + ten) : (ten.startsWith(ma + "_") ? ten : ma + "_" + ten);
-  const muc = loai === "tư thế"
-    ? `\n## ${tenThat} | mẫu: ${mau} | loại: đơn\nVẽ đúng nhân vật trong ảnh mẫu (giữ nguyên khuôn mặt, kiểu tóc, quần áo, màu sắc và nét vẽ), phong cách hoạt hình 2D kiểu truyện tranh động Trung Quốc, nét viền đậm, màu phẳng. Chỉ vẽ MỘT nhân vật, toàn thân từ đầu đến chân, giữa khung, nền trắng trơn hoàn toàn, không chữ, miệng ngậm. Tư thế: ${mota}\n\n## ${tenThat}_mo | mẫu: ${tenThat} | loại: đơn\nGiữ nguyên hoàn toàn nhân vật trong ảnh mẫu: cùng tư thế, khuôn mặt, quần áo, màu sắc, nét vẽ, kích thước và vị trí trong khung, nền trắng trơn. Chỉ thay đổi duy nhất cái miệng: miệng hé mở như đang nói chuyện. Không thay đổi gì khác.\n`
-    : `\n## ${tenThat} | mẫu: | loại: nền\n{NEN} ${mota}\n`;
+  const muc = loai === "tư thế" ? mucTuThe(tenThat, ma, mota) : mucNen(tenThat, mota);
   const o = $("ttVe"), nut = $("nutVe"); nut.disabled = true; o.style.display = "block";
   try {
     o.textContent = "Đang thêm vào danh sách…";
@@ -548,15 +634,19 @@ $("nutChepLenh").onclick = () => {
 };
 
 // ---------- kiểm tra kịch bản trước khi dựng ----------
-function kiemTra(text) {
+// thieu = { nen: Map, tuThe: Map } -> bối cảnh / tư thế chưa có được ghi vào đó (để nút Làm hết vẽ) thay vì báo lỗi
+function kiemTra(text, thieu) {
   const loi = [], nenCo = new Set([...danhMuc.nen.map(n => n.replace(/^nen_/, "")), "pho_dem", "van_phong", "bo_ke"]);
+  const coNen = ten => nenCo.has(ten) || (maHoa(ten) && nenCo.has(maHoa(ten)));
+  const coTuThe = (ai, dt) => { const ma = maCua(ai); return tuTheCua(ai).includes(dt) || dt === ma + "_tao" || (!!maHoa(dt) && (danhMuc.tu_the[ma] || []).includes(ma + "_" + maHoa(dt))); };
   let coMat = new Set(), canh = 0;
   text.split("\n").forEach((d, i) => {
     d = d.trim(); if (!d || d.startsWith("#")) return;
     let m = d.match(/^\[Cảnh:\s*([^|\]]+)\|?([^\]]*)\]/);
     if (m) {
       canh++; coMat = new Set();
-      if (!nenCo.has(m[1].trim())) loi.push(`Dòng ${i + 1}: không có bối cảnh "${m[1].trim()}"`);
+      const nen = m[1].trim();
+      if (!coNen(nen)) { if (thieu && maHoa(nen)) thieu.nen.set("nen_" + maHoa(nen), nen); else loi.push(`Dòng ${i + 1}: không có bối cảnh "${nen}"`); }
       m[2].split(",").map(x => x.trim()).filter(Boolean).forEach(p => {
         const ten = p.replace(/\s+-?\d+$/, "").trim(); coMat.add(ten);
         if (!maCua(ten)) loi.push(`Dòng ${i + 1}: phim chưa có vai "${ten}" (thêm ở tab Diễn viên)`);
@@ -571,7 +661,9 @@ function kiemTra(text) {
       if (!coMat.has(ai)) { loi.push(`Dòng ${i + 1}: "${ai}" chưa có trong dòng [Cảnh: ...]`); return; }
       m[2].split(",").map(x => x.trim()).filter(Boolean).forEach(dt => {
         if (/^đi tới\s*-?\d+$/.test(dt) || dt === "rung") return;
-        if (!tuTheCua(ai).includes(dt) && dt !== maCua(ai) + "_tao") loi.push(`Dòng ${i + 1}: "${ai}" không có tư thế "${dt}"`);
+        if (coTuThe(ai, dt)) return;
+        if (thieu && maHoa(dt)) thieu.tuThe.set(maCua(ai) + "_" + maHoa(dt), { ai, ma: maCua(ai), dt });
+        else loi.push(`Dòng ${i + 1}: "${ai}" không có tư thế "${dt}"`);
       });
       return;
     }

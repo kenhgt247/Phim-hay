@@ -48,5 +48,30 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(p.CHE_DO["1080p"], (1920, 1080, 25))
         self.assertEqual(p.CHE_DO["nhanh"], (640, 360, 15))
 
+    # ---- nút "Làm hết": tư thế / bối cảnh viết bằng lời tìm được hình đã vẽ ----
+    def test_ma_hoa_giong_trang_web(self):
+        self.assertEqual(p.ma_hoa("Bế cháu"), "be_chau")
+        self.assertEqual(p.ma_hoa("Sân nhà bố, buổi chiều"), "san_nha_bo_buoi_chieu")
+        self.assertEqual(p.ma_hoa("Đứng  ĐỢI"), "dung_doi")
+        self.assertEqual(p.ma_hoa("  !! "), "")
+
+    def test_tu_the_va_boi_canh_viet_bang_loi(self):
+        with tempfile.TemporaryDirectory() as t:
+            from PIL import Image
+            for ten in ("hien_be_chau.png", "nen_san_nha_bo_buoi_chieu.png"):
+                Image.new("RGBA", (4, 4)).save(Path(t) / ten)
+            with patch.object(p, "THU_MUC_ANH", [t]), patch.dict(p._co_anh, clear=True):
+                self.assertEqual(p.tu_the_cua(p.lay_nv("Hiền"), "bế cháu", "Hiền"), ("hien_be_chau.png", None, 1.0))
+                with self.assertRaises(FileNotFoundError):
+                    p.tu_the_cua(p.lay_nv("Hiền"), "nhảy múa", "Hiền")
+                with self.assertRaises(FileNotFoundError):
+                    p.tu_the_cua(p.lay_nv("Hiền"), "bế cháu")   # không biết là ai thì không đoán
+                bc = p.lay_canh("sân nhà bố buổi chiều")
+                self.assertEqual(bc["anh"], "nen_san_nha_bo_buoi_chieu.png")
+                self.assertIs(p.lay_canh("phố đêm"), p.BOI_CANH["pho_dem"])
+                with self.assertRaises(FileNotFoundError):
+                    p.lay_canh("bãi biển")
+            p.BOI_CANH.pop("sân nhà bố buổi chiều", None)
+
 if __name__ == "__main__":
     unittest.main()

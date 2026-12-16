@@ -15,15 +15,37 @@ on:
       model:
         description: "Model vẽ của Gemini"
         default: "gemini-nano-banana-2.1"
+  # nút "Làm hết" (lam-het.yml) gọi lại workflow này để vẽ hình còn thiếu trước khi dựng phim
+  workflow_call:
+    inputs:
+      gioi_han:
+        type: string
+        default: "2"
+      chi_ve:
+        type: string
+        default: ""
+      ve_lai:
+        type: string
+        default: ""
+      model:
+        type: string
+        default: "gemini-nano-banana-2.1"
+      bao_loi:
+        type: boolean
+        default: false
+    secrets:
+      GEMINI_API_KEY:
+        required: false
 
 permissions:
   contents: write
 
-concurrency:
-  group: ghi-vao-kho
-
 jobs:
   ve:
+    # đặt ở mức job (không đặt ở mức workflow) để "Làm hết" gọi lại được mà không tự chờ chính nó
+    concurrency:
+      group: ghi-vao-kho
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -39,6 +61,7 @@ jobs:
           CHI_VE: ${{ inputs.chi_ve }}
           VE_LAI: ${{ inputs.ve_lai }}
           MODEL: ${{ inputs.model }}
+          BAO_LOI: ${{ inputs.bao_loi }}
         run: python cong_cu/ve_kho.py
       - name: Tách bảng tư thế, xóa nền
         if: always()

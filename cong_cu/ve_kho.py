@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Đọc danh_sach_hinh.txt, gọi Gemini API vẽ từng hình còn thiếu, lưu vào kho/goc/, rồi tách bảng tư thế.
-Biến môi trường: GEMINI_API_KEY (bắt buộc), MODEL, VE_LAI (tên cách nhau dấu phẩy), CHI_VE (chỉ vẽ những tên này), GIOI_HAN (số hình tối đa mỗi lần)
+Biến môi trường: GEMINI_API_KEY (bắt buộc), MODEL, VE_LAI (tên cách nhau dấu phẩy), CHI_VE (chỉ vẽ những tên này), GIOI_HAN (số hình tối đa mỗi lần),
+BAO_LOI (true = có hình nào vẽ lỗi là báo lỗi)
 """
 import os, re, sys, json, base64, time, io
 import requests
@@ -158,7 +159,8 @@ def main():
         else:
             loi.append(ten)
     print(f"\nĐã vẽ {da_ve} hình." + (f" Lỗi: {', '.join(loi)}" if loi else ""))
-    if loi and da_ve == 0: sys.exit(1)
+    # BAO_LOI=true (nút "Làm hết"): thiếu hình nào cũng dừng, để không dựng phim khi hình chưa đủ
+    if loi and (da_ve == 0 or os.environ.get("BAO_LOI", "").lower() == "true"): sys.exit(1)
 
 if __name__ == "__main__":
     main()
