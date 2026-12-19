@@ -1,70 +1,38 @@
-"""Character atlas and camera motions, in 418 pixel cell coordinates."""
+"""Ảnh nhân vật, chớp mắt, nhấp miệng và đặt nhân vật lên khung hình."""
 
 from math import sin, cos
 from functools import lru_cache
 from pathlib import Path
 import cv2 as cv
 import numpy as np
-
-mouths = [
-    [
-        (215, 169),
-        (634, 169),
-        (1052, 169),
-        (216, 594),
-        (634, 591),
-        (1052, 591),
-        (216, 1005),
-        (634, 1005),
-        (1061, 1004),
-    ],
-    [
-        (212, 153),
-        (632, 153),
-        (1050, 153),
-        (213, 577),
-        (636, 575),
-        (1050, 575),
-        (215, 986),
-        (637, 987),
-        (1057, 982),
-    ],
-    [
-        (218, 172),
-        (638, 171),
-        (1058, 170),
-        (222, 592),
-        (640, 592),
-        (1052, 598),
-        (224, 1010),
-        (640, 1009),
-        (1059, 1007),
-    ],
-    [
-        (215, 164),
-        (630, 162),
-        (1045, 162),
-        (215, 586),
-        (629, 585),
-        (1046, 585),
-        (217, 997),
-        (631, 997),
-        (1049, 999),
-    ],
-]
+import kho
 
 
-@lru_cache(8)
-def sheet(n):
-    return cv.imdecode(
-        np.fromfile(Path(__file__).parent / "assets" / f"sheet{n}.png", np.uint8), -1
-    )
+@lru_cache(16)
+def image(path, stamp=0):
+    a = cv.imdecode(np.fromfile(path, np.uint8), -1)
+    if a is None:
+        raise ValueError("Không đọc được ảnh " + Path(path).name)
+    if a.ndim == 2:
+        a = cv.cvtColor(a, cv.COLOR_GRAY2BGRA)
+    if a.shape[2] == 3:
+        a = cv.cvtColor(a, cv.COLOR_BGR2BGRA)
+    return a
+
+
+def sheet(who):
+    p = kho.nhan_vat[who]["duong_dan"]
+    return image(p, Path(p).stat().st_mtime_ns)
+
+
+def cell(who):
+    return sheet(who).shape[0] // 3
 
 
 @lru_cache(3)
 def background(scene):
     page, slot = divmod(scene - 1, 6)
-    a = sheet(4 + page)
+    a = image(str(kho.AS / f"sheet{4 + page}.png"))[:, :, :3]
     h, w = a.shape[:2]
     r, c = divmod(slot, 2)
     return cv.resize(
@@ -77,39 +45,56 @@ def background(scene):
     )
 
 
-def portrait(who, k, t, voice):
-    row, col = divmod(k, 3)
-    left, top = 418 * col, 418 * row
-    a = sheet(who)[top : top + 418, left : left + 418].copy()
-    if voice is None:
-        return a
-    x, y = mouths[who][k]
-    x -= left
-    y -= top
+def blink_on(t, seed=0):
+    """Chớp mắt khoảng 2,5 giây một lần, mỗi vai lệch nhịp khác nhau."""
+    period = 2.3 + 0.37 * (seed % 4)
+    return (t + 0.61 * seed) % period < 0.13
+
+
+def blink(a, who, k, t, seed=0):
+    eyes = kho.nhan_vat[who].get("mat", {}).get(str(k))
+    if not eyes or not blink_on(t, seed):
+        return
+    rx, ry = eyes.get("co", [12, 8])
+    for x, y in eyes["diem"]:
+        patch = a[y + ry + 22 : y + ry + 30, x - 4 : x + 4, :3].reshape(-1, 3)
+        if not len(patch):
+            continue
+        skin = tuple(int(v) for v in np.median(patch, 0)) + (255,)
+        cv.ellipse(a, (x, y), (rx + 3, ry + 3), 0, 0, 360, skin, -1, cv.LINE_AA)
+        cv.ellipse(
+            a, (x, y + 1), (rx + 1, max(3, ry // 2)), 0, 15, 165, (30, 26, 34, 255),
+            2, cv.LINE_AA,
+        )
+
+
+def mouth(a, x, y, t, voice, width=13, color=(37, 30, 68)):
     j = int(t * 48000)
     q = voice[max(0, j - 640) : j + 1680]
-    level = min(1, np.sqrt(np.mean(q**2)) * 4.5)
-    if level > 0.04:
-        w = round(13 + 4 * cos(t * 23) + 3 * level)
-        h = round(2 + 8 * level)
+    level = min(1, np.sqrt(np.mean(q**2)) * 4.5) if len(q) else 0
+    if level <= 0.04:
+        return
+    w = round(width + 4 * cos(t * 23) + 3 * level)
+    h = round(2 + 8 * level)
 
-        def oval(dy, width, height, color):
-            cv.ellipse(
-                a,
-                (x, y + dy),
-                (width, height),
-                0,
-                0,
-                360,
-                (*color, 255),
-                -1,
-                cv.LINE_AA,
-            )
+    def oval(dy, ww, hh, col):
+        cv.ellipse(a, (x, y + dy), (ww, hh), 0, 0, 360, (*col, 255), -1, cv.LINE_AA)
 
-        oval(0, w, h, (37, 30, 68))
-        if h > 5:
-            oval(h // 2, w // 2, h // 4, (104, 100, 220))
-            oval(-h // 2, int(w * 0.8), h // 4, (219, 244, 255))
+    oval(0, w, h, color)
+    if h > 5:
+        oval(h // 2, w // 2, h // 4, (104, 100, 220))
+        oval(-h // 2, int(w * 0.8), h // 4, (219, 244, 255))
+
+
+def portrait(who, k, t, voice, seed=0):
+    """Một ô tư thế. voice=None nghĩa là đang nghe: không nhấp miệng."""
+    n = cell(who)
+    row, col = divmod(k, 3)
+    a = sheet(who)[n * row : n * row + n, n * col : n * col + n].copy()
+    blink(a, who, k, t, seed)
+    if voice is not None:
+        x, y = kho.nhan_vat[who]["mieng"][k]
+        mouth(a, x, y, t, voice, round(13 * n / 418))
     return a
 
 
@@ -129,11 +114,26 @@ def movement(i, t):
     ][i]
 
 
-def project(a, cx, vertical, t, motion, listener=False):
-    dx, dy, angle, zoom = movement(motion, t)
-    size = (865 if vertical else 735) if not listener else 626
+def listening(t, side, seed=0):
+    """Người nghe: thở nhẹ, thỉnh thoảng gật đầu, nghiêng về phía người nói."""
+    u = t + 0.9 * seed
+    nod = max(0, sin(2.1 * u)) ** 14 * (1 if (u // 3.0) % 2 == 0 else 0)
+    return (1.5 * sin(0.9 * u), 2 * sin(1.7 * u) + 9 * nod, side * 2.2 - 2 * nod * side, 1)
+
+
+def place(a, cx, bottom, size, frame, move=(0, 0, 0, 1), tilt=0):
+    """Xoay, phóng và đặt nhân vật. Trả về (ảnh, x, y) chỉ gồm phần nằm trong khung."""
+    dx, dy, angle, zoom = move
+    W, H = frame
     scale = size / a.shape[0] * zoom
-    bottom = 1020 if vertical else 820
-    M = cv.getRotationMatrix2D((a.shape[1] / 2, a.shape[0]), angle, scale)
+    M = cv.getRotationMatrix2D((a.shape[1] / 2, a.shape[0]), angle + tilt, scale)
     M[:, 2] += [cx + dx - a.shape[1] / 2, bottom + dy - a.shape[0]]
-    return cv.warpAffine(a, M, (720, 1280) if vertical else (1280, 720))
+    h, w = a.shape[:2]
+    pts = M @ np.array([[0, 0, 1], [w, 0, 1], [0, h, 1], [w, h, 1]], float).T
+    x0, y0 = max(0, int(pts[0].min()) - 2), max(0, int(pts[1].min()) - 2)
+    x1, y1 = min(W, int(pts[0].max()) + 3), min(H, int(pts[1].max()) + 3)
+    if x1 <= x0 or y1 <= y0:
+        return None, 0, 0
+    M[:, 2] -= [x0, y0]
+    return cv.warpAffine(a, M, (x1 - x0, y1 - y0)), x0, y0
+

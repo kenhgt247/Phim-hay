@@ -1,10 +1,10 @@
 const $=id=>document.getElementById(id), scriptBox=$('script')
-const values=['script','ratio','quality','voice','music','intro','subs','scene','pose','motion']
+const values=['script','ratio','quality','voice','music','intro','subs','scene','pose','motion','shot','brand']
 const prop=id=>$(id).type==='checkbox'?'checked':'value'
-let catalog,actor=3,cast=[0,1,2,3],example,timer,lastVideo='',waiting=false
+let catalog,actor=0,cast=[],example,timer,lastVideo='',waiting=false
 const statusText=s=>$('status').textContent=s
 function options(){
- return {...Object.fromEntries(values.map(id=>[id,$(id)[prop(id)]])),actor,cast,hd:$('quality').value==='1080p'}
+ return {...Object.fromEntries(values.map(id=>[id,$(id)[prop(id)]])),actor,cast,kenh:$('brand').value.trim(),hd:$('quality').value==='1080p'}
 }
 function refresh(){
  try{localStorage.setItem('ph4',JSON.stringify(options()))}catch{$('draft').textContent='Không lưu được bản nháp'}
@@ -12,7 +12,7 @@ function refresh(){
  const n=$('scene').selectedIndex,i=$('pose').selectedIndex
  $('still').className=$('ratio').value==='9:16'?'v':''
  $('still').style.backgroundImage=n?'url(/scene/'+n+')':'url(/b7.png)'
- $('person').style.backgroundImage='url(/sheet'+actor+'.png)'
+ $('person').style.backgroundImage='url(/nv/'+actor+'.png)'
  $('person').style.backgroundPosition=(i%3*50)+'% '+(Math.floor(i/3)*50)+'%'
  $('tag').textContent=$('scene').value
 }
@@ -24,10 +24,13 @@ function selectRole(i){
  $('voiceLabel').firstChild.nodeValue='Giọng cho '+name
  const vie=$('voice').value==='vieneu'
  $('speaker').replaceChildren()
- const names=vie?catalog.voices:['Nữ dịu','Nam trầm','Nữ cao','Nam trẻ']
+ const names=vie?catalog.voices:catalog.piper
  names.forEach((n,j)=>$('speaker').add(new Option(n,j)))
  $('speaker').value=cast[i]
- $('hint').textContent=vie?'Bốn giọng riêng. Lần đầu cần Internet để tải mô hình.':'Piper dùng một giọng chỉnh tốc độ và cao độ.'+(catalog.vie?'':' Muốn dùng giọng riêng, chạy CAI_GIONG_RIENG.cmd rồi mở lại phần mềm.')
+ $('walk').hidden=!catalog.walker[i]
+ $('walk').textContent=name+' kéo vali'
+ const avx=catalog.avx===false?' Máy này thiếu lệnh AVX: VieNeu có thể không chạy, hãy bấm Nghe thử trước khi dựng.':''
+ $('hint').textContent=(vie?'Giọng riêng VieNeu. Lần đầu cần Internet để tải mô hình.':'Piper dùng một giọng chỉnh tốc độ và cao độ.'+(catalog.vie?'':' Muốn dùng giọng riêng, chạy CAI_GIONG_RIENG.cmd trên máy tính.'))+avx
  $('audio').pause();$('audio').hidden=true
  refresh()
 }
@@ -99,21 +102,23 @@ async function init(){
   $(id).oninput=refresh
  }
  if(!catalog.vie){$('voice').value='piper';$('voice').options[1].disabled=true}
- if(saved.cast)cast=saved.cast
- for(const i of [3,0,1,2]){
+ cast=catalog.default_cast.map((d,i)=>Array.isArray(saved.cast)&&Number.isInteger(saved.cast[i])&&saved.cast[i]<catalog.voices.length?saved.cast[i]:d)
+ const order=[catalog.teller,...catalog.actor.map((_,i)=>i).filter(i=>i!==catalog.teller)]
+ for(const i of order){
   const btn=document.createElement('button'),pic=document.createElement('i')
-  pic.style.backgroundImage='url(/sheet'+i+'.png)'
+  pic.style.backgroundImage='url(/nv/'+i+'.png)'
   btn.value=i;btn.append(pic,catalog.actor[i]);btn.onclick=()=>selectRole(i);$('cast').append(btn)
  }
- selectRole(saved.actor??3)
+ selectRole(Number.isInteger(saved.actor)&&saved.actor<catalog.actor.length?saved.actor:catalog.teller)
  $('speaker').onchange=()=>{cast[actor]=+$('speaker').value;selectRole(actor)}
  $('voice').onchange=()=>selectRole(actor)
  $('sample').onclick=()=>replaceScript(example);$('clear').onclick=()=>replaceScript('')
- $('add').onclick=()=>insert(catalog.actor[actor]+' ('+$('pose').value+', '+$('motion').value+'): ')
- $('walk').onclick=()=>insert('Nam [kéo vali]\n')
+ $('add').onclick=()=>insert(catalog.actor[actor]+' ('+($('shot').value?$('shot').value+', ':'')+$('pose').value+', '+$('motion').value+'): ')
+ $('walk').onclick=()=>insert(catalog.actor[actor]+' [kéo vali]\n')
  $('addScene').onclick=()=>insert('CẢNH: '+$('scene').value+'\n')
  $('go').onclick=()=>render();$('listen').onclick=listen
- $('pair').hidden=!catalog.desktop
+ $('pair').hidden=!catalog.desktop;$('more').hidden=!catalog.desktop
+ if(!$('brand').value)$('brand').value=catalog.brand.replace(/\s+\/\s+/,' / ')
  $('pair').onclick=()=>{
   $('dialog').showModal()
   if(!catalog.phones.length){$('instructions').textContent='Đóng cửa sổ lệnh, kết nối Wi-Fi riêng rồi chạy DIEN_THOAI.cmd để bật ghép máy.';return}

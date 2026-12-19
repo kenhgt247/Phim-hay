@@ -1,0 +1,93 @@
+<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Phim Hay 4.1 · Thêm nhân vật</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#173836;font:15px system-ui,sans-serif}header{padding:17px 4%;background:#103e3b;color:white;font-size:21px;font-weight:850;display:flex;justify-content:space-between;align-items:center}header a{color:white;font-size:14px;border:1px solid #ffffff4d;border-radius:11px;padding:9px 13px;text-decoration:none}main{max-width:1100px;margin:auto;padding:22px 18px 60px;display:grid;grid-template-columns:1fr 1.25fr;gap:22px}article{background:white;border:1px solid #e6e6dd;padding:20px;border-radius:19px;margin-bottom:15px}h2{margin:0 0 8px;font-size:18px}p,small,label,li{font-size:13.5px;color:#58706b;line-height:1.6}label{display:block;margin-top:12px}input,select,button,textarea{font:inherit;border:1px solid #dadfd8;border-radius:11px;padding:10px;background:white;color:#173836;width:100%;margin-top:4px}button{cursor:pointer;font-weight:700}textarea{height:150px;font-size:13px;background:#fbfbf8}#save{background:#ffbb55;border:0;padding:14px;font-size:16px;margin-top:14px}#save:disabled{opacity:.5}.row{display:flex;gap:8px}.row button{width:auto;flex:1}canvas{width:100%;border-radius:12px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/24px 24px;cursor:crosshair;touch-action:manipulation}#step{font-size:16px;font-weight:800;color:#12665c;margin:4px 0 10px;min-height:24px}#msg{font-weight:700;color:#a3402b}.list div{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;padding:8px 0}.list button{width:auto;padding:6px 12px}@media(max-width:800px){main{display:block}}
+</style>
+<header><div>▶ Phim Hay 4.1 · Thêm nhân vật</div><a href="/">← Về xưởng phim</a></header>
+<main><section>
+<article><h2>1. Vẽ bảng tư thế</h2><p>Nhờ ChatGPT hoặc Gemini vẽ <b>một ảnh vuông, lưới 3 hàng × 3 cột</b>, cùng một người, đúng thứ tự dưới đây, nền trắng trơn. Sao chép lời nhắn:</p>
+<textarea id=prompt readonly>Vẽ một ảnh vuông 1254x1254, chia lưới 3 hàng x 3 cột bằng nhau, không kẻ đường viền, nền trắng trơn hoàn toàn. Cả 9 ô là CÙNG MỘT nhân vật [mô tả: tuổi, giới tính, tóc, quần áo], phong cách hoạt hình 2D nét mực giống các nhân vật mẫu, chỉ vẽ nửa người từ ngực trở lên, mặt nhìn thẳng, đầu ở cùng vị trí và cùng cỡ trong mỗi ô, miệng ngậm.
+Thứ tự ô (trái sang phải, trên xuống dưới):
+1 bình thường, 2 vẫy tay chào, 3 chỉ tay,
+4 tức giận, 5 lo lắng, 6 ngạc nhiên,
+7 cười, 8 cầm điện thoại nghe, 9 suy nghĩ tay chống cằm.</textarea>
+<div class=row><button id=copy>Sao chép lời nhắn</button></div></article>
+<article><h2>2. Thông tin nhân vật</h2>
+<label>Tên vai trong kịch bản (ví dụ: Bà, Ông, Tuấn, Lan)<input id=name maxlength=20 placeholder="Bà"></label>
+<label>Giọng đọc<select id=voice></select></label>
+<label>Ảnh bảng tư thế (PNG hoặc JPG)<input id=file type=file accept="image/png,image/jpeg,image/webp"></label>
+<p>Ảnh nền trắng sẽ được tự xóa nền. Ảnh nền trong suốt thì giữ nguyên.</p></article>
+<article><h2>Nhân vật đã thêm</h2><div class=list id=list><small>Chưa có.</small></div></article>
+</section><section>
+<article><h2>3. Bấm chọn miệng và mắt</h2><div id=step>Chọn ảnh ở bước 2 trước.</div>
+<canvas id=sheet width=1254 height=1254></canvas>
+<div class=row style="margin-top:10px"><button id=undo>↶ Bấm lại điểm trước</button><button id=reset>Làm lại từ đầu</button></div>
+<p id=msg></p><button id=save disabled>Lưu nhân vật</button>
+<p>Sau khi lưu, trở về xưởng phim và tải lại trang. Viết tên vai vào kịch bản như các vai khác, ví dụ “Bà (cười): Cháu về rồi à?”.</p></article>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),cv=$('sheet'),g=cv.getContext('2d')
+const poses=['bình thường','vẫy tay','chỉ tay','tức giận','lo lắng','ngạc nhiên','cười','điện thoại','suy nghĩ']
+let img=null,pts=[],catalog
+const steps=[...poses.map((p,i)=>['mieng',i,'Bấm vào GIỮA MIỆNG ở ô '+(i+1)+' · '+p]),['mat',0,'Bấm vào GIỮA MẮT TRÁI (bên trái ảnh) ở ô 1'],['mat',0,'Bấm vào GIỮA MẮT PHẢI ở ô 1']]
+function draw(){
+ g.clearRect(0,0,1254,1254)
+ if(img)g.drawImage(img,0,0,1254,1254)
+ g.strokeStyle='#12665c88';g.lineWidth=3
+ for(const v of [418,836]){g.beginPath();g.moveTo(v,0);g.lineTo(v,1254);g.moveTo(0,v);g.lineTo(1254,v);g.stroke()}
+ const cur=steps[pts.length]
+ if(img&&cur){const c=cur[1];g.strokeStyle='#ffbb55';g.lineWidth=8;g.strokeRect(c%3*418+4,Math.floor(c/3)*418+4,410,410)}
+ pts.forEach((p,i)=>{g.fillStyle=i<9?'#e8433a':'#1f7ae0';g.beginPath();g.arc(p[0],p[1],11,0,7);g.fill();g.strokeStyle='white';g.lineWidth=3;g.stroke()})
+ $('step').textContent=!img?'Chọn ảnh ở bước 2 trước.':cur?'Bước '+(pts.length+1)+'/11: '+cur[2]:'Xong. Kiểm tra các chấm rồi bấm Lưu nhân vật.'
+ $('save').disabled=!img||pts.length<11
+}
+cv.onclick=e=>{
+ if(!img||pts.length>=11)return
+ const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*1254/r.width,y=(e.clientY-r.top)*1254/r.height
+ const c=steps[pts.length][1],col=c%3,row=Math.floor(c/3)
+ if(x<col*418||x>=col*418+418||y<row*418||y>=row*418+418){$('msg').textContent='Hãy bấm trong ô đang tô vàng.';return}
+ $('msg').textContent='';pts.push([x,y]);draw()
+}
+$('undo').onclick=()=>{pts.pop();draw()}
+$('reset').onclick=()=>{pts=[];draw()}
+$('copy').onclick=()=>{$('prompt').select();navigator.clipboard?.writeText($('prompt').value).catch(()=>{});document.execCommand?.('copy');$('copy').textContent='Đã sao chép'}
+$('file').onchange=()=>{
+ const f=$('file').files[0];if(!f)return
+ const im=new Image();im.onload=()=>{
+  const ratio=im.naturalWidth/im.naturalHeight
+  if(ratio<0.8||ratio>1.25){$('msg').textContent='Ảnh cần gần vuông (lưới 3 × 3).';return}
+  img=im;pts=[];$('msg').textContent='';draw()
+ }
+ im.onerror=()=>$('msg').textContent='Không mở được ảnh này.'
+ im.src=URL.createObjectURL(f)
+}
+function rel(p,c){return[(p[0]-c%3*418)/418,(p[1]-Math.floor(c/3)*418)/418]}
+$('save').onclick=async()=>{
+ $('save').disabled=true;$('msg').textContent='Đang lưu và xóa nền…'
+ const out=document.createElement('canvas');out.width=out.height=1254
+ out.getContext('2d').drawImage(img,0,0,1254,1254)
+ const body={ten:$('name').value.trim(),giong:+$('voice').value,anh:out.toDataURL('image/png'),
+  mieng:pts.slice(0,9).map((p,i)=>rel(p,i)),mat:pts.slice(9).map(p=>rel(p,0))}
+ try{
+  const r=await fetch('/them-nhan-vat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  const d=await r.json().catch(()=>({error:'Máy dựng không trả lời'}))
+  if(!r.ok||d.error)throw Error(d.error||'Không lưu được')
+  $('msg').style.color='#12665c';$('msg').textContent='Đã lưu “'+body.ten+'”. Về xưởng phim và tải lại trang để dùng.'
+  load()
+ }catch(e){$('msg').style.color='#a3402b';$('msg').textContent=e.message;$('save').disabled=false}
+}
+async function load(){
+ catalog=await (await fetch('/catalog')).json()
+ const names=catalog.vie?catalog.voices:catalog.piper
+ if(!$('voice').options.length)names.forEach((n,i)=>$('voice').add(new Option(n,i)))
+ $('list').replaceChildren()
+ if(!catalog.added.length)$('list').innerHTML='<small>Chưa có.</small>'
+ for(const n of catalog.added){
+  const row=document.createElement('div'),b=document.createElement('button')
+  row.append(n);b.textContent='Xóa';b.onclick=async()=>{
+   if(!confirm('Xóa nhân vật '+n+'?'))return
+   await fetch('/xoa-nhan-vat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ten:n})});load()}
+  row.append(b);$('list').append(row)
+ }
+}
+load().catch(()=>$('msg').textContent='Hãy mở trang này trên máy tính đang chạy Phim Hay.');draw()
+</script></html>

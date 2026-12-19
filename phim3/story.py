@@ -1,10 +1,8 @@
 """Parser shared by desktop and Actions. All indexes are part of the cached shot key."""
 
 import re, unicodedata
+from kho import actors, nhan_vat, narrator, walker, POSES as poses
 
-actors = ["Mẹ", "Bố", "Cô Tám", "Nam"]
-voices = ["Đoan Trang", "Xuân Vĩnh", "Ngọc Huyền", "Hải Đăng"]
-pitches = [0.93, 0.64, 1.04, 0.715]
 scenes = [
     "Sân bay B7",
     "Sân nhà",
@@ -65,17 +63,6 @@ aliases = {
     "chợ hoa": 24,
 }
 aliases.update({s.lower(): i for i, s in enumerate(scenes)})
-poses = [
-    "bình thường",
-    "vẫy tay",
-    "chỉ tay",
-    "tức giận",
-    "lo lắng",
-    "ngạc nhiên",
-    "cười",
-    "điện thoại",
-    "suy nghĩ",
-]
 motions = [
     "nhẹ nhàng",
     "gật đầu",
@@ -104,11 +91,30 @@ def pose(s):
     return 0
 
 
+SHOTS = {"toàn cảnh": "toan", "toàn": "toan", "cận cảnh": "can", "cận": "can", "trung cảnh": "trung"}
+
+
+def names():
+    """Tên vai (viết thường) -> số thứ tự, gồm cả tên gọi khác."""
+    out = {}
+    for i, nv in enumerate(nhan_vat):
+        for n in [nv["ten"], *nv.get("goi_khac", [])]:
+            out[n.lower()] = i
+    return out
+
+
+def shot_of(direction):
+    d = direction.lower()
+    return next((v for k, v in SHOTS.items() if re.search(r"\b" + k + r"\b", d)), "")
+
+
 def parse(script):
     title = ""
     beats = []
     warnings = []
-    who = 3
+    lookup = names()
+    teller = narrator()
+    who = teller
     direction = ""
     scene = 0
     serial = 0
@@ -128,7 +134,7 @@ def parse(script):
             if label.startswith("cảnh"):
                 serial += 1
                 direction = ""
-                who = 3
+                who = teller
                 scene = next(
                     (
                         aliases[n]
@@ -141,12 +147,14 @@ def parse(script):
                     warnings.append("Dùng sân bay B7 thay cho " + val[:70])
                     scene = 0
             continue
-        move = re.fullmatch(r"(?i)(Nam|Mẹ|Bố|Cô Tám)?\s*\[(.+)\]", s)
-        if move:
+        move = re.fullmatch(r"([^\[\]:：]{0,30}?)\s*\[(.+)\]", s)
+        if move and (not move[1] or move[1].strip().lower() in lookup):
             if move[1]:
-                who = actors.index(move[1].title())
-            if who == 3 and re.search("đi bộ|kéo vali|bước vào|đi vào", move[2], re.I):
-                beats.append((-1, "", 3, scene, 0, serial))
+                who = lookup[move[1].strip().lower()]
+            if walker(who) and re.search(
+                "đi bộ|kéo vali|bước vào|đi vào", move[2], re.I
+            ):
+                beats.append((-1, "", who, scene, 0, serial, ""))
             else:
                 direction = move[2]
             continue
@@ -154,17 +162,10 @@ def parse(script):
             r"^([\w ]{1,30}?)\s*(?:[(\[]([^\])]+)[)\]])?\s*[:：]\s*(.*)$", s
         )
         if role:
-            name = role[1].strip().title()
-            if name not in actors and name not in [
-                "Kể",
-                "Dẫn Chuyện",
-                "Lời Kể",
-                "Mc",
-                "Kể Chuyện",
-                "Người Kể",
-            ]:
-                warnings.append("Nam đọc thay " + name)
-            who = actors.index(name) if name in actors else 3
+            name = role[1].strip()
+            if name.lower() not in lookup:
+                warnings.append(actors[teller] + " đọc thay " + name)
+            who = lookup.get(name.lower(), teller)
             direction = role[2] or direction
             s = role[3]
         if not s:
@@ -191,7 +192,9 @@ def parse(script):
                 phrase = " ".join(words[:n])
                 words = words[n:]
                 if re.search(r"\w", phrase):
-                    beats.append((k, phrase, who, scene, motion, serial))
+                    beats.append(
+                        (k, phrase, who, scene, motion, serial, shot_of(direction))
+                    )
         direction = ""
     if not any(b[1] for b in beats):
         raise ValueError("Hãy nhập ít nhất một câu thoại.")
