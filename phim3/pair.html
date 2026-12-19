@@ -1,0 +1,4 @@
+<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Phim Hay · Ghép máy</title><body style="background:#132124;color:white;padding:8%;font:18px system-ui"><h2>Phim Hay 4.1</h2><p id=msg>Hãy quét mã QR mới trên máy tính để kết nối.</p><script>
+const ticket=location.hash.slice(1);history.replaceState(null,'','/')
+if(ticket){document.querySelector('p').textContent='Đang kết nối…';fetch('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket})}).then(r=>{if(!r.ok)throw Error();location.replace('/')}).catch(()=>document.querySelector('p').textContent='Không kết nối được. Hãy tạo và quét mã mới.')}
+</script></body></html>
