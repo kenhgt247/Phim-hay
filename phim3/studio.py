@@ -17,7 +17,7 @@ from pairing import Pairing, addresses
 import kho
 from kho import ROOT, AS, DATA
 from story import actors, parse, scenes
-from stage import portrait, place, background, movement, listening, blink_on
+from stage import portrait, place, background, movement, listening, blink_on, cut_background
 from dao_dien import plan
 
 pair = Pairing()
@@ -558,30 +558,6 @@ def run_job(opts):
         )
     finally:
         state["active"] = False
-
-
-def cut_background(img):
-    """Ảnh không có nền trong suốt: xóa nền liền với mép mỗi ô (nền trơn một màu)."""
-    if img.shape[2] == 4 and (img[:, :, 3] < 250).mean() > 0.05:
-        return img
-    rgb = img[:, :, :3].copy()
-    n = rgb.shape[0] // 3
-    gone = np.zeros(rgb.shape[:2], np.uint8)
-    for r in range(3):
-        for col in range(3):
-            tile = np.ascontiguousarray(rgb[r * n : (r + 1) * n, col * n : (col + 1) * n])
-            mask = np.zeros((n + 2, n + 2), np.uint8)
-            seeds = [(x, y) for x in (0, n // 2, n - 1) for y in (0, n - 1)]
-            seeds += [(0, n // 2), (n - 1, n // 2)]
-            for x, y in seeds:
-                if not mask[y + 1, x + 1]:
-                    c.floodFill(
-                        tile, mask, (x, y), 0, (14,) * 3, (14,) * 3,
-                        4 | c.FLOODFILL_MASK_ONLY | (255 << 8),
-                    )
-            gone[r * n : (r + 1) * n, col * n : (col + 1) * n] = mask[1:-1, 1:-1]
-    alpha = 255 - c.GaussianBlur(c.dilate(gone, np.ones((3, 3), np.uint8)), (5, 5), 0)
-    return np.dstack([rgb, alpha])
 
 
 def add_character(data):

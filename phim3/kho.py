@@ -59,7 +59,11 @@ def reload():
         if nv["ten"] in seen:
             continue
         seen.add(nv["ten"])
-        nv["giong"] = min(max(int(nv.get("giong", 0)), 0), len(giong) - 1)
+        g = nv.get("giong", 0)
+        if isinstance(g, str):  # cho phép ghi tên giọng thay cho số thứ tự
+            names = [x["vieneu"].lower() for x in giong]
+            g = names.index(g.lower()) if g.lower() in names else 0
+        nv["giong"] = min(max(int(g), 0), len(giong) - 1)
         nhan_vat.append(nv)
     actors[:] = [nv["ten"] for nv in nhan_vat]
     _version.clear()

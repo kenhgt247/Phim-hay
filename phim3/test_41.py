@@ -93,5 +93,23 @@ class Render(unittest.TestCase):
             self.assertTrue(video.stat().st_size > 10000)
 
 
+class Web(unittest.TestCase):
+    def test_job(self):
+        import json, chay_web
+
+        d = Path(tempfile.mkdtemp())
+        (d / "job.json").write_text(json.dumps({
+            "script": "TÊN: Thử web\nCẢNH: Bếp nhà\nMẹ: Con ăn chưa?\nBố: Ăn rồi.",
+            "khung": "ca_hai", "hd": False, "music": "tắt", "giong": {"Mẹ": "Mai Anh"},
+        }), encoding="utf-8")
+        os.environ["FAKE_TTS"] = "1"
+        self.addCleanup(os.environ.pop, "FAKE_TTS")
+        self.assertEqual(chay_web.main(d / "job.json", d / "out"), 0)
+        info = json.loads((d / "out" / "info.json").read_text(encoding="utf-8"))
+        self.assertTrue(info["ok"])
+        self.assertEqual(info["file_ngang"], "thu_web_ngang_16x9.mp4")
+        self.assertTrue((d / "out" / "video_ngang.mp4").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
