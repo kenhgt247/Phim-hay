@@ -20,13 +20,44 @@ def image(path, stamp=0):
     return a
 
 
+@lru_cache(8)
+def _clean(path, stamp):
+    return cut_background(image(path, stamp))
+
+
 def sheet(who):
-    p = kho.nhan_vat[who]["duong_dan"]
-    return image(p, Path(p).stat().st_mtime_ns)
+    nv = kho.nhan_vat[who]
+    p = nv["duong_dan"]
+    stamp = Path(p).stat().st_mtime_ns
+    return _clean(p, stamp) if nv["tu_them"] else image(p, stamp)
 
 
 def cell(who):
     return sheet(who).shape[0] // 3
+
+
+def cut_background(img):
+    """Ảnh không có nền trong suốt: xóa nền liền với mép mỗi ô (nền trơn một màu)."""
+    if img.shape[2] == 4 and (img[:, :, 3] < 250).mean() > 0.05:
+        return img
+    rgb = img[:, :, :3].copy()
+    n = rgb.shape[0] // 3
+    gone = np.zeros(rgb.shape[:2], np.uint8)
+    for r in range(3):
+        for col in range(3):
+            tile = np.ascontiguousarray(rgb[r * n : (r + 1) * n, col * n : (col + 1) * n])
+            mask = np.zeros((n + 2, n + 2), np.uint8)
+            seeds = [(x, y) for x in (0, n // 2, n - 1) for y in (0, n - 1)]
+            seeds += [(0, n // 2), (n - 1, n // 2)]
+            for x, y in seeds:
+                if not mask[y + 1, x + 1]:
+                    cv.floodFill(
+                        tile, mask, (x, y), 0, (14,) * 3, (14,) * 3,
+                        4 | cv.FLOODFILL_MASK_ONLY | (255 << 8),
+                    )
+            gone[r * n : (r + 1) * n, col * n : (col + 1) * n] = mask[1:-1, 1:-1]
+    alpha = 255 - cv.GaussianBlur(cv.dilate(gone, np.ones((3, 3), np.uint8)), (5, 5), 0)
+    return np.dstack([rgb, alpha])
 
 
 @lru_cache(3)

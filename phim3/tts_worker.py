@@ -49,15 +49,34 @@ def vieneu():
     if "vieneu" not in _models:
         from vieneu import Vieneu
 
-        _models["vieneu"] = Vieneu(mode="v3turbo")
+        # Bản 3.8.7 (cài trên máy tính) dùng mode="v3turbo"; bản mới trên máy dựng GitHub thì không.
+        for kw in ({"mode": "v3turbo"}, {"precision": "fp32"}, {}):
+            try:
+                _models["vieneu"] = Vieneu(**kw)
+                break
+            except (TypeError, ValueError):
+                continue
+        else:
+            raise RuntimeError("Không khởi động được VieNeu")
     return _models["vieneu"]
+
+
+def preset(t, name):
+    """Khớp tên giọng với danh sách giọng có sẵn của VieNeu (tên có thể dài hơn)."""
+    try:
+        names = [str(x[1] if isinstance(x, (list, tuple)) else x) for x in t.list_preset_voices()]
+    except Exception:
+        return name
+    if not names or name in names:
+        return name
+    return next((n for n in names if name.lower() in n.lower()), name)
 
 
 def synth(req):
     out = req["out"]
     if req["engine"] == "vieneu":
         t = vieneu()
-        t.save(t.infer(req["text"], voice=req["voice"]), out)
+        t.save(t.infer(req["text"], voice=preset(t, req["voice"])), out)
     elif req["engine"] == "piper":
         import wave
         from piper_tts.config import SynthesisConfig

@@ -1,30 +1,21 @@
 {
- "ghi_chu": "Mỗi ảnh nhân vật là lưới 3x3 ô vuông, thứ tự tư thế: bình thường, vẫy tay, chỉ tay / tức giận, lo lắng, ngạc nhiên / cười, điện thoại, suy nghĩ. Tọa độ miệng và mắt tính trong từng ô, ô rộng 418 điểm ảnh.",
+ "ghi_chu": "Mỗi ảnh nhân vật là lưới 3x3 ô vuông, thứ tự tư thế: bình thường, vẫy tay, chỉ tay / tức giận, lo lắng, ngạc nhiên / cười, điện thoại, suy nghĩ. Tọa độ miệng và mắt tính trong từng ô, ô rộng 418 điểm ảnh. Chỉ dùng giọng VieNeu miền Bắc.",
  "giong": [
-  {
-   "vieneu": "Đoan Trang",
-   "piper": "Nữ dịu",
-   "cao_do": 0.93,
-   "toc_do": 1.03
-  },
-  {
-   "vieneu": "Xuân Vĩnh",
-   "piper": "Nam trầm",
-   "cao_do": 0.64,
-   "toc_do": 0.82
-  },
-  {
-   "vieneu": "Ngọc Huyền",
-   "piper": "Nữ cao",
-   "cao_do": 1.04,
-   "toc_do": 0.97
-  },
-  {
-   "vieneu": "Hải Đăng",
-   "piper": "Nam trẻ",
-   "cao_do": 0.715,
-   "toc_do": 1.0
-  }
+  {"vieneu": "Đoan Trang", "piper": "Nữ dịu", "cao_do": 0.93, "toc_do": 1.03},
+  {"vieneu": "Xuân Vĩnh", "piper": "Nam trầm", "cao_do": 0.64, "toc_do": 0.82},
+  {"vieneu": "Ngọc Huyền", "piper": "Nữ cao", "cao_do": 1.04, "toc_do": 0.97},
+  {"vieneu": "Hải Đăng", "piper": "Nam trẻ", "cao_do": 0.715, "toc_do": 1.0},
+  {"vieneu": "Quốc Tuấn", "piper": "Nam 5", "cao_do": 0.68, "toc_do": 0.92},
+  {"vieneu": "Phạm Tuyên", "piper": "Nam 6", "cao_do": 0.6, "toc_do": 0.88},
+  {"vieneu": "Thiện Minh", "piper": "Nam 7", "cao_do": 0.75, "toc_do": 0.98},
+  {"vieneu": "Thanh Bình", "piper": "Nam 8", "cao_do": 0.7, "toc_do": 0.95},
+  {"vieneu": "Minh Đức", "piper": "Nam 9", "cao_do": 0.66, "toc_do": 0.9},
+  {"vieneu": "Thiền Tâm Đức", "piper": "Nam 10", "cao_do": 0.62, "toc_do": 0.86},
+  {"vieneu": "Adam bựa", "piper": "Nam 11", "cao_do": 0.78, "toc_do": 1.02},
+  {"vieneu": "Trúc Ly", "piper": "Nữ 5", "cao_do": 0.97, "toc_do": 1.0},
+  {"vieneu": "Ngọc Linh", "piper": "Nữ 6", "cao_do": 1.0, "toc_do": 1.02},
+  {"vieneu": "Quỳnh Anh", "piper": "Nữ 7", "cao_do": 1.06, "toc_do": 0.98},
+  {"vieneu": "Mai Anh", "piper": "Nữ 8", "cao_do": 0.95, "toc_do": 1.04}
  ],
  "nhan_vat": [
   {
