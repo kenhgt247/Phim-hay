@@ -1,4 +1,4 @@
-"""Phim Hay 3.0 — local renderer, one independently resumable clip per beat."""
+"""Phim Hay 3.4 — local renderer, one independently resumable clip per beat."""
 
 import hashlib, json, os, re, shutil, subprocess, sys, threading, traceback, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -12,6 +12,8 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy.io import wavfile
 from scipy.signal import resample
 import imageio_ffmpeg
+from story import actors, parse, pitches, voices, scenes
+from stage import portrait, project, background
 
 ROOT = Path(__file__).resolve().parent
 AS = ROOT / "assets"
@@ -49,82 +51,15 @@ talk = load("nam.png")
 VERSION = key(
     [
         hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in [Path(__file__), Path(am_thanh.__file__), *sorted(AS.glob("*.png"))]
+        for p in [
+            Path(__file__),
+            ROOT / "story.py",
+            ROOT / "stage.py",
+            Path(am_thanh.__file__),
+            *sorted(AS.glob("*.png")),
+        ]
     ]
 )
-
-
-def pose(h):
-    for pat, k in [
-        ("vẫy|xin chào|chào mọi", 0),
-        ("gãi|ngạc nhiên|bối rối|thắc mắc|lo lắng|[?]", 2),
-        ("cười|vui|hạnh phúc|ha ha", 3),
-    ]:
-        if re.search(pat, h, re.I):
-            return k
-    return 1
-
-
-def parse(script):
-    title = ""
-    beats = []
-    warnings = []
-    direction = ""
-    for raw in script.splitlines():
-        s = raw.strip().strip("`*# ").replace("**", "")
-        if not s or s.startswith(("---", "```")) or s.lower() in ["text", "plaintext"]:
-            continue
-        m = re.match(
-            r"(?i)^(tên|tiêu đề|cảnh(?:\s+\d+)?|nhạc|thời lượng|nguồn|camera|sfx)\s*[:：](.*)",
-            s.strip("[]"),
-        )
-        if m:
-            if m[1].lower() in ("tên", "tiêu đề"):
-                title = m[2].strip()
-            if m[1].lower().startswith("cảnh") and not re.search(
-                "sân bay|B7", m[2], re.I
-            ):
-                warnings.append("Dùng nền B7 cho " + s[:75])
-            continue
-        move = re.fullmatch(r"(?i)(?:Nam\s*)?\[(.+)\]", s)
-        if move:
-            if re.search("đi bộ|kéo vali|bước vào|đi vào", move[1], re.I):
-                beats.append((-1, ""))
-            else:
-                direction = move[1]
-            continue
-        role = re.match(
-            r"^([\w ]{1,26}?)\s*(?:[(\[]([^\])]+)[)\]])?\s*[:：]\s*(.*)$", s
-        )
-        if role:
-            who = role[1].strip()
-            if who.casefold() not in ["nam", "kể", "dẫn chuyện", "lời kể", "mc"]:
-                warnings.append("Nam đọc thay " + who)
-            direction = role[2] or direction
-            s = role[3]
-        if not s:
-            continue
-        for sentence in re.split(r"(?<=[.!?…])\s+", s):
-            words = sentence.split()
-            while words:
-                n = min(22, len(words))
-                if n < len(words):
-                    n = next(
-                        (
-                            j
-                            for j in range(n, 8, -1)
-                            if words[j - 1].endswith((",", ";", ":"))
-                        ),
-                        n,
-                    )
-                phrase = " ".join(words[:n])
-                words = words[n:]
-                if re.search(r"\w", phrase):
-                    beats.append((pose(direction or phrase), phrase))
-        direction = ""
-    if not any(t for k, t in beats):
-        raise ValueError("Hãy nhập ít nhất một câu thoại.")
-    return title, beats, list(dict.fromkeys(warnings))
 
 
 def model():
@@ -160,18 +95,22 @@ def vie():
     return Vieneu()
 
 
-def speak(text, engine):
+def speak(text, engine, who):
     import wave
 
-    p = CACHE / (key([engine, text, "tts1"]) + ".wav")
+    p = CACHE / (key([engine, text, who, "tts34"]) + ".wav")
     if not p.exists():
         tmp = p.with_suffix(".new.wav")
         if engine == "vieneu":
             t = vie()
-            t.save(t.infer(text, voice="Thiện Minh"), str(tmp))
+            t.save(t.infer(text, voice=voices[who]), str(tmp))
         else:
             with wave.open(str(tmp), "wb") as out:
-                model().synthesize_wav(text, out)
+                from piper_tts.config import SynthesisConfig
+
+                model().synthesize_wav(
+                    text, out, SynthesisConfig(length_scale=[1.03, 0.82, 0.97, 1][who])
+                )
         rate, pcm = wavfile.read(tmp)
         if not len(pcm) or not np.any(pcm):
             raise ValueError("Giọng đọc trống, thử lại.")
@@ -180,7 +119,9 @@ def speak(text, engine):
     x = x.astype(float)
     if x.ndim == 2:
         x = x.mean(1)
-    y = resample(x, round(len(x) * F / rate / (0.715 if engine == "piper" else 1)))
+    y = resample(
+        x, round(len(x) * F / rate / (pitches[who] if engine == "piper" else 1))
+    )
     return np.tanh(y / (np.max(abs(y)) + 1e-8) * 1.65) * 0.62
 
 
@@ -361,7 +302,11 @@ def captions(text, vertical):
 brand = label("BÙI VĂN BẮC   /   CHUYỆN DU HỌC", 23, gold, (15, 29, 47, 255), 4)
 
 
-def render_clip(path, k, text, opts, title):
+def render_clip(path, k, text, opts, title, who, scene, motion, listener):
+    bgshot = bg if not scene else background(scene)
+    soft = bl if not scene else c.GaussianBlur(bgshot, (11, 11), 2)
+    badge = label(actors[who].upper(), 24, ink, gold)
+    place = label(scenes[scene], 22, cream, ink)
     vertical = opts["ratio"] == "9:16"
     W, H = (720, 1280) if vertical else (1280, 720)
     if k < 0:
@@ -372,7 +317,7 @@ def render_clip(path, k, text, opts, title):
             fx = am_thanh.buoc_chan(0.6)
             sound[i : i + len(fx)] += fx
     else:
-        words = speak(text, opts["voice"])
+        words = speak(text, opts["voice"], who)
         voice = np.pad(words, (2400, 21000 if text.endswith(("…", "...")) else 12000))
         sound = voice
     frames = ceil(len(sound) / 2000)
@@ -428,7 +373,9 @@ def render_clip(path, k, text, opts, title):
                 u = i / frames
                 if k < 0:
                     x0 = int(220 + 500 * u) if vertical else 0
-                    b = c.resize(bg[:, x0 : x0 + 529] if vertical else bg, (W, H))
+                    b = c.resize(
+                        bgshot[:, x0 : x0 + 529] if vertical else bgshot, (W, H)
+                    )
                     idx = (i // 3) % 8
                     row, col = divmod(idx, 4)
                     spr = walk[row * 444 : row * 444 + 440, col * 444 : col * 444 + 440]
@@ -452,36 +399,27 @@ def render_clip(path, k, text, opts, title):
                     ww = 505 if vertical else 1472
                     hh = round(ww * H / W)
                     xx = int((1672 - ww) * (0.50 + 0.04 * sin(t * 0.55)))
-                    b = c.resize(bl[12 : 12 + hh, xx : xx + ww], (W, H))
-                    a = face(k, t, voice)
-                    cx = [349, 317, 354, 319][k]
-                    z = (
-                        (1.22 if k == 0 else 1.36)
-                        if vertical
-                        else [1.14, 1.19, 1.33, 1.18][k]
+                    b = c.resize(soft[12 : 12 + hh, xx : xx + ww], (W, H))
+                    pair = listener is not None and not vertical
+                    cx = W / 2
+                    if pair:
+                        cx = 365 if who < listener else W - 365
+                        other = portrait(listener, 0, t, None)
+                        paste(b, project(other, W - cx, False, t + 0.3, 0, True), 0, 0)
+                    a = (
+                        face(0, t, voice)
+                        if who == 3 and k == 1
+                        else portrait(who, k, t, voice)
                     )
-                    z += 0.04 * min(t / 4, 1)
-                    dy = (
-                        6 * sin(t * 3)
-                        + 2 * sin(t * 10)
-                        + (6 * sin(t * 19) if k == 3 else 0)
-                    )
-                    M = c.getRotationMatrix2D(
-                        (cx, 200), 1.3 * sin(2.8 * t) + 0.6 * sin(t * 6), z
-                    )
-                    M[:, 2] += [
-                        W / 2
-                        - cx
-                        + (39 if vertical and k == 0 else 0)
-                        + 6 * sin(t * 2),
-                        (207 if vertical else 54) + dy,
-                    ]
-                    layer = c.warpAffine(a, M, (W, H))
-                    paste(b, layer, 0, 0)
+                    paste(b, project(a, cx, vertical, t, motion), 0, 0)
+                    paste(b, place, 28, 57 if vertical else 24)
                     if vertical:
                         b[895:] = (47, 29, 15)
                         b[892:897] = (88, 206, 255)
-                        paste(b, brand, 39, 932)
+                        paste(b, badge, 36, 925)
+                        paste(b, brand, 52 + badge.shape[1], 928)
+                    else:
+                        paste(b, badge, cx - badge.shape[1] / 2, 484)
                     if subs:
                         frac = min(1, max(0, (i * 2000 - 2400) / len(words)))
                         ls = next(
@@ -504,18 +442,33 @@ def render_clip(path, k, text, opts, title):
 
 def build(opts, report):
     title, beats, warn = parse(opts["script"])
-    if opts["intro"] and beats[0][0] != -1:
-        beats.insert(0, (-1, ""))
+    if opts["intro"] and beats[0][0] != -1 and beats[0][2] == 3:
+        beats.insert(0, (-1, "", 3, beats[0][3], 0, beats[0][5]))
     stem = key([VERSION, opts])
     video = OUT / (stem + ".mp4")
     if video.exists():
         return video
     paths = []
-    for i, (k, txt) in enumerate(beats):
+    for i, (k, txt, who, scene, motion, serial) in enumerate(beats):
+        listener = next(
+            (
+                beats[j][2]
+                for j in (i - 1, i + 1)
+                if 0 <= j < len(beats)
+                and beats[j][5] == serial
+                and beats[j][2] != who
+                and beats[j][0] >= 0
+            ),
+            None,
+        )
         path = CACHE / (
             key(
                 [
                     VERSION,
+                    who,
+                    scene,
+                    motion,
+                    listener,
                     opts["ratio"],
                     opts["voice"],
                     opts["subs"],
@@ -534,7 +487,7 @@ def build(opts, report):
             + f" đoạn {i + 1}/{len(beats)}",
         )
         if not path.exists():
-            render_clip(path, k, txt, opts, title)
+            render_clip(path, k, txt, opts, title, who, scene, motion, listener)
         paths.append(path)
     report(len(paths), len(paths), "Đang ghép hình và tiếng")
     listing = CACHE / (stem + ".txt")
@@ -628,7 +581,20 @@ class Server(BaseHTTPRequestHandler):
             )
         if self.path == "/state":
             return self.send(state.copy())
-        if self.path in ["/b7.png", "/nam.png"]:
+        if self.path == "/catalog":
+            from story import poses, motions
+
+            return self.send(
+                dict(actor=actors, pose=poses, motion=motions, scene=scenes)
+            )
+        if re.fullmatch(r"/scene/([1-9]|1[0-9]|2[0-4])", self.path):
+            return self.send(
+                c.imencode(".jpg", background(int(self.path[7:])))[1].tobytes(),
+                "image/jpeg",
+            )
+        if self.path in ["/b7.png", "/nam.png"] or re.fullmatch(
+            r"/sheet[0-3]\.png", self.path
+        ):
             return self.send((AS / self.path[1:]).read_bytes(), "image/png")
         if re.fullmatch("/video/[0-9a-f]{24}.mp4", self.path):
             p = OUT / self.path[7:]
