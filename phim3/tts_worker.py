@@ -49,13 +49,15 @@ def vieneu():
     if "vieneu" not in _models:
         from vieneu import Vieneu
 
-        try:
-            _models["vieneu"] = Vieneu(mode="v3turbo")
-        except TypeError:  # bản VieNeu mới không có tham số mode
+        # Bản 3.8.7 (cài trên máy tính) dùng mode="v3turbo"; bản mới trên máy dựng GitHub thì không.
+        for kw in ({"mode": "v3turbo"}, {"precision": "fp32"}, {}):
             try:
-                _models["vieneu"] = Vieneu(precision="fp32")
-            except TypeError:
-                _models["vieneu"] = Vieneu()
+                _models["vieneu"] = Vieneu(**kw)
+                break
+            except (TypeError, ValueError):
+                continue
+        else:
+            raise RuntimeError("Không khởi động được VieNeu")
     return _models["vieneu"]
 
 
