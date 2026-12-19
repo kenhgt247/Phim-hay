@@ -19,7 +19,7 @@ Có 25 cảnh và 4 vai. Mỗi vai có 9 hình tư thế kết hợp 8 chuyển 
 
 ## Chọn giọng
 
-Piper dùng một mô hình tiếng Việt vais1000 đã điều chỉnh cao độ và tốc độ. Để dùng bốn giọng riêng, chạy **CAI_GIONG_RIENG.cmd** sau khi cài ứng dụng, mở lại phần mềm và chọn VieNeu. Chọn lần lượt ảnh từng vai để đổi giọng hoặc bấm nghe thử. Mặc định Mẹ dùng Đoan Trang, Bố dùng Xuân Vĩnh, Cô Tám dùng Ngọc Huyền, Nam dùng Hải Đăng. VieNeu tải thêm mô hình và cần nhiều tài nguyên hơn. Nếu máy yếu, chọn Piper. Kiểm tra điều kiện sử dụng mô hình trước khi khai thác thương mại.
+Piper dùng một mô hình tiếng Việt vais1000 đã điều chỉnh cao độ và tốc độ. Để dùng bốn giọng riêng, chạy **CAI_GIONG_RIENG.cmd**, đợi báo cài xong rồi mở phần mềm và chọn VieNeu. Chọn lần lượt ảnh từng vai để đổi giọng hoặc bấm nghe thử. Mặc định Mẹ dùng Đoan Trang, Bố dùng Xuân Vĩnh, Cô Tám dùng Ngọc Huyền, Nam dùng Hải Đăng. VieNeu tải thêm mô hình và cần nhiều tài nguyên hơn. Nếu máy yếu, chọn Piper. Kiểm tra điều kiện sử dụng mô hình trước khi khai thác thương mại.
 
 ## Lưu trữ và kiểm tra
 
