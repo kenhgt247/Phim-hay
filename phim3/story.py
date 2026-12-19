@@ -3,7 +3,7 @@
 import re, unicodedata
 
 actors = ["Mẹ", "Bố", "Cô Tám", "Nam"]
-voices = ["Đoan Trang", "Xuân Vĩnh", "Thanh Bình", "Hải Đăng"]
+voices = ["Đoan Trang", "Xuân Vĩnh", "Ngọc Huyền", "Hải Đăng"]
 pitches = [0.93, 0.64, 1.04, 0.715]
 scenes = [
     "Sân bay B7",

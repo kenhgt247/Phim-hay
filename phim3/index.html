@@ -1,72 +1,26 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phim Hay 3.4 • Chuyện du học</title>
+<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Phim Hay 4.0 · Chuyện du học</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#11161d;color:#f7f5eb;font:15px system-ui,sans-serif}main,header{max-width:1350px;margin:auto;padding:22px 4%}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font-size:20px;font-weight:850;border-bottom:1px solid #ffffff1a}strong{color:#ffbc50}small,p,summary{font-size:14px;color:#b3bfcb;line-height:1.6}main{display:grid;grid-template-columns:1fr 1.2fr;gap:30px}section{min-width:0}h2{margin:10px 0 18px;font-size:21px}button,select,a,textarea{background:#222b37;color:inherit;font:inherit;border:1px solid #3a4554;border-radius:10px;padding:11px;cursor:pointer}textarea{width:100%;min-height:360px;resize:vertical;line-height:1.72;cursor:text;font-size:16px;padding:18px;background:#181f28}button:hover,select:hover{border-color:#ffbc50}button:disabled{opacity:.55}#go,a{font-weight:800;background:#ffc358;color:#21170a;border:none;display:block;text-decoration:none;text-align:center;padding:15px;width:100%}#preview{margin:0 auto;aspect-ratio:16/9;background:url(/b7.png) center/cover;position:relative;overflow:hidden;border-radius:14px}#preview.v{aspect-ratio:9/16;max-height:46vh}#hero{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:92%;aspect-ratio:1;background:url(/nam.png) top left/200% auto}#preview.v #hero{height:60%}video{display:block;width:100%;max-height:55vh;background:black;border-radius:12px}label{display:block;color:#b3bfcb;font-size:14px;flex:1}select{display:block;width:100%;margin-top:5px;color:#fff}nav{margin:17px 0}progress{width:100%;accent-color:#ffbc50;height:10px}details{margin-top:12px}summary{cursor:pointer}input{accent-color:#ffbc50}#status{margin:9px 0}#status.err{color:#ff9993}[hidden]{display:none!important}@media(max-width:830px){main{grid-template-columns:1fr}textarea{min-height:225px}.row,nav{flex-wrap:wrap}header small{font-size:11px}}
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#173836;font:15px system-ui,sans-serif}header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:9px}header{padding:17px max(4%,(100% - 1140px)/2);background:#103e3b;color:white;font-size:22px;font-weight:850}em{color:#ffc369;font-style:normal}button,select,textarea,a{font:inherit;color:inherit;border:1px solid #dadfd8;border-radius:11px;background:white;padding:10px;cursor:pointer}button,a{font-size:14px;font-weight:650}button:hover,select:hover,textarea:focus{border-color:#27897a}button:disabled{opacity:.6}header button{background:#ffffff14;border-color:#ffffff4d}main{max-width:1180px;margin:auto;padding:24px 20px 135px;display:grid;grid-template-columns:1.08fr 1fr;gap:24px}section,aside{min-width:0}article,details{background:white;border:1px solid #e6e6dd;padding:20px;border-radius:19px;margin-bottom:15px}h2{margin:0;font-size:19px}small,p,label{font-size:13px;color:#58706b;line-height:1.55}p{margin:10px 0 0}textarea{margin:14px 0 4px;width:100%;height:292px;resize:vertical;line-height:1.65;padding:14px;cursor:text;font-size:16px;background:#fbfbf8}summary{cursor:pointer;font-weight:bold}.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.cast button{padding:3px 3px 8px;background:#f6f4ed}.cast i{display:block;aspect-ratio:1;background-size:300%;margin-bottom:6px}.cast button[aria-pressed=true]{border-color:#007962;box-shadow:0 0 0 1px #007962;background:#dff5ea}nav{margin:12px 0;flex-wrap:wrap}label{flex:1;min-width:110px}select{width:100%;display:block;margin-top:4px;color:#193e38;font-size:15px}#still{background:center/cover url(/b7.png);aspect-ratio:16/9;margin:14px auto;border-radius:14px;position:relative;overflow:hidden}#still.v{aspect-ratio:9/16;height:clamp(275px,38vh,420px);max-width:100%}#person{position:absolute;height:90%;aspect-ratio:1;left:50%;transform:translateX(-50%);bottom:0;background-size:300%}#still.v #person{height:60%}#still small{position:absolute;left:8px;top:9px;background:#13322ccc;color:white;padding:4px 11px;border-radius:20px}#result video{background:#112321;display:block;width:100%;max-height:50vh;border-radius:12px;margin:10px 0}a,#go{background:#ffbb55;color:#213530;text-decoration:none;padding:15px 20px;text-align:center;display:block;border:0;font-weight:800;font-size:16px}footer{position:fixed;bottom:0;left:0;right:0;background:#103e3b;color:white;padding:14px max(4%,(100% - 1140px)/2) max(14px,env(safe-area-inset-bottom));z-index:2}#go{min-width:250px}footer div{flex:1}progress{width:95%;height:7px;accent-color:#ffbe55;display:block;margin-top:5px}dialog{border:0;border-radius:22px;width:min(92%,420px);color:inherit;text-align:center}dialog::backdrop{background:#091e22aa}dialog img{max-width:100%;display:block;margin:auto}#audio{max-width:100%;margin-top:10px}[hidden]{display:none!important}.green{background:#12665c;color:white}.soft{color:#12665c;border:0;padding:8px}.row{flex-wrap:wrap}
+@media(max-width:760px){main{display:block;padding:14px 12px 145px}article,details{padding:14px}header{font-size:19px}textarea{height:220px}header small{display:none}#go{min-width:0;font-size:14px;padding:14px}footer{font-size:12px}#still.v{height:310px}h2{font-size:17px}.cast button{font-size:13px}button{min-height:40px}}
 </style>
-<header><div><strong>▶</strong> Phim Hay <strong>3.4</strong></div><small>CHUYỆN DU HỌC　 /　 4 VAI · 25 BỐI CẢNH</small></header>
+<header><div>▶　Phim Hay <em>4.0</em>　<small style="color:#bbd9cf">CHUYỆN DU HỌC</small></div><button id=pair hidden>Ghép điện thoại</button></header>
 <main><section>
-<div class=row><h2>01　Kịch bản</h2><button id=sample>Nạp mẫu</button><button id=clear>Xóa</button></div>
-<textarea id=script spellcheck=false placeholder="Dán lời kể hoặc kịch bản từ ChatGPT vào đây…"></textarea>
-<div class=row><small id=count></small><small>Tự lưu trên máy</small></div>
-<details open><summary><strong>Thư viện diễn xuất</strong>　·　288 kết hợp</summary>
-<nav><label>Bối cảnh<select id=scene></select></label><button id=addScene>+ Chèn cảnh</button></nav>
-<nav><label>Vai<select id=actor></select></label><label>Tư thế<select id=pose></select></label><label>Chuyển động<select id=motion></select></label></nav>
-<button id=addLine>+ Chèn lời thoại tại con trỏ</button></details>
-<details><summary>Cách soạn nhanh</summary>
-<p>Mỗi dòng ghi tên vai và lời thoại như “Mẹ (cười, gật đầu): Con ăn cơm chưa?”. Đổi cảnh bằng “CẢNH: Ký túc xá”. Dùng “KỂ:” cho lời Nam dẫn chuyện hoặc “Nam [kéo vali]” để chèn 4 giây đi bộ. Chọn trong thư viện để xem hình minh họa rồi bấm chèn. Nếu chỉ dán văn bản, Nam sẽ đọc ở sân bay B7.</p></details>
-<p>Mỗi lần xuất, phần mềm lưu các đoạn đã dựng. Nếu bị ngắt, mở lại ứng dụng và bấm dựng với cùng cài đặt để tiếp tục.</p>
-</section><section><div class=row><h2>02　Khung hình</h2><small id=badge>Ảnh minh họa</small></div>
-<div id=preview><div id=hero></div></div><video id=movie controls playsinline hidden></video>
-<nav><label>Tỷ lệ<select id=ratio><option value="9:16">Dọc · 9:16</option><option value="16:9">Ngang · 16:9</option></select></label><label>Cỡ xuất · 1080p phóng lớn<select id=quality><option>720p</option><option>1080p</option></select></label></nav>
-<nav><label>Giọng đọc<select id=voice><option value=piper>Piper · 4 sắc giọng</option><option value=vieneu>VieNeu · cài thêm</option></select></label><label>Nhạc nền<select id=music><option>ấm áp</option><option>buồn</option><option>bí ẩn</option><option>căng thẳng</option><option>tắt</option></select></label></nav>
-<nav><label><input type=checkbox id=intro> Mở đầu kéo vali</label><label><input type=checkbox id=subs checked> Phụ đề tự động</label></nav>
-<button id=go>▶　Dựng video MP4</button><p role=status id=status></p><progress id=bar max=100 value=0 hidden></progress><a hidden id=save>Tải phim MP4</a>
-<small>Giọng mẫu tải khoảng 61 MB lần đầu. Phim lưu trong thư mục PhimHay3/video của tài khoản máy tính.</small></section></main>
-<script>
-const $=id=>document.getElementById(id),field=$('script'),ids=['script','ratio','quality','voice','music','intro','subs'],example=`TÊN: Vali của Nam
-CẢNH: Sân bay B7
-Nam [kéo vali]
-Nam (vẫy tay): Mẹ ơi, con đến nơi rồi!
-CẢNH: Phòng khách
-Mẹ (điện thoại): Thế con mở vali chưa?
-Bố (ngạc nhiên): Mẹ lại giấu gì trong đấy à?
-Cô Tám (cười): Tôi chỉ gửi nhờ có một tí thôi!
-CẢNH: Ký túc xá
-Nam (bối rối): Một tí mà sao con tìm mãi chẳng thấy quần áo đâu?`
-function insert(text){
- const pos=field.selectionStart,tail=field.selectionEnd
- const before=pos&&field.value[pos-1]!='\n'?'\n':''
- const after=tail<field.value.length&&field.value[tail]!='\n'?'\n':''
- field.setRangeText(before+text+after,pos,tail,'end')
- const next=pos+before.length+text.length
- field.focus();field.setSelectionRange(next,next);update()
-}
-$('addScene').onclick=()=>insert('CẢNH: '+$('scene').value+'\n')
-$('addLine').onclick=()=>insert($('actor').value+' ('+$('pose').value+', '+$('motion').value+'): ')
-function illustrate(){
- const i=$('pose').selectedIndex,n=$('scene').selectedIndex
- $('preview').style.backgroundImage=n?'url(/scene/'+n+')':'url(/b7.png)'
- $('hero').style.background='url(/sheet'+$('actor').selectedIndex+'.png) '+(i%3*50)+'% '+(Math.floor(i/3)*50)+'% / 300% auto no-repeat'
- $('preview').hidden=false;$('movie').pause();$('movie').hidden=true;$('badge').textContent='Minh họa thư viện'
-}
-fetch('/catalog').then(r=>r.json()).then(data=>{
- for(const [id,list] of Object.entries(data)){
-  list.forEach(v=>$(id).add(new Option(v,v)))
-  $(id).onchange=illustrate
- }
- $('actor').value='Nam';$('pose').value='vẫy tay'
-})
-let old=JSON.parse(localStorage.getItem('film3')||'{}'),running=false,shown=''
-field.value=example
-const prop=id=>$(id).type=='checkbox'?'checked':'value'
-for(let id of ids){if(id in old)$(id)[prop(id)]=old[id];$(id).oninput=update}
-function values(){return Object.fromEntries(ids.map(id=>[id,$(id)[prop(id)]]))}
-function update(){localStorage.setItem('film3',JSON.stringify(values()));$('count').textContent=(field.value.match(/\S+/g)||[]).length+' từ';$('preview').className=$('ratio').value=='9:16'?'v':'';if(shown){$('movie').pause();$('movie').hidden=$('save').hidden=true;$('preview').hidden=false;$('badge').textContent='Ảnh minh họa'}}
-update()
-$('sample').onclick=()=>{if(!field.value||confirm('Thay nội dung hiện tại bằng kịch bản mẫu?')){field.value=example;update()}}
-$('clear').onclick=()=>{if(confirm('Xóa nội dung đang soạn?')){field.value='';update();field.focus()}}
-function busy(b){running=b;for(let id of [...ids,'sample','clear','go','addScene','addLine'])$(id).disabled=b;$('go').textContent=b?'Đang dựng phim…':'▶　Dựng video MP4';$('bar').hidden=!b}
-function statusText(t,e){$('status').textContent=t;$('status').className=e?'err':''}
-async function poll(){try{let s=await(await fetch('/state')).json();busy(s.active);$('bar').value=s.progress;statusText(s.message,s.error);if(s.video&&s.video!==shown){shown=s.video;$('preview').hidden=true;$('movie').hidden=$('save').hidden=false;$('movie').src=$('save').href=s.video;$('save').download='PhimHay-'+s.video.slice(7,15)+'.mp4';$('badge').textContent='Bản xuất gần nhất'}if(s.active)setTimeout(poll,1000)}catch{busy(false);statusText('Mất kết nối. Mở lại Phim Hay và tải lại trang.',true)}}
-async function render(accept=false){busy(true);let d=values();try{let r=await fetch('/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,hd:d.quality=='1080p',accept})});let a=await r.json();if(a.warning){busy(false);if(confirm(a.warning.join('\n')+'\nTiếp tục dựng bằng Nam và B7?'))return render(true);return}if(a.error)throw Error(a.error);shown='';$('movie').pause();$('movie').hidden=$('save').hidden=true;$('preview').hidden=false;poll()}catch(e){busy(false);statusText(e.message,true)}}
-$('go').onclick=()=>render();poll()
-</script></html>
+<article><div class=row><h2>Kịch bản</h2><div><button class=soft id=sample>Nạp mẫu</button><button id=clear>Xóa</button></div></div>
+<textarea id=script placeholder="Dán kịch bản từ ChatGPT vào đây…" spellcheck=false></textarea>
+<div class=row><small id=count></small><small id=draft>Tự lưu trên thiết bị</small></div>
+<nav><label>Khung phim<select id=ratio><option value="9:16">Dọc · 9:16</option><option value="16:9">Ngang · 16:9</option></select></label><label>Độ phân giải<select id=quality><option>720p</option><option>1080p</option></select></label></nav>
+<p>Viết mỗi câu thoại trên một dòng, ví dụ “Mẹ (cười): Con ăn cơm chưa?”. Dùng “CẢNH: Sân bay” để chuyển cảnh. Nam đọc phần dẫn “KỂ:”.</p></article>
+<article><div class=row><h2>Nhân vật</h2><small>Chọn ảnh để soạn lời</small></div><div class=cast id=cast></div>
+<nav><label>Biểu cảm<select id=pose></select></label><label>Chuyển động<select id=motion></select></label></nav>
+<div class=row><button id=add class=green>Chèn lời thoại</button><button id=walk>Nam kéo vali</button></div></article>
+</section><aside>
+<article hidden id=result><h2>Phim vừa dựng</h2><video id=movie controls playsinline></video><a id=save download="Chuyen_du_hoc.mp4">Tải MP4</a></article>
+<article><div class=row><h2>Minh họa cảnh</h2><small>25 bối cảnh</small></div><div id=still class=v><div id=person></div><small id=tag></small></div>
+<div class=row><label>Bối cảnh<select id=scene></select></label><button id=addScene style="align-self:end">Chèn cảnh</button></div><p>Ảnh minh họa theo lựa chọn. Chèn vào kịch bản để áp dụng khi dựng.</p></article>
+<details open><summary>Giọng đọc và âm thanh</summary><nav><label>Bộ giọng<select id=voice><option value=piper>Piper · bản nhẹ</option><option value=vieneu>VieNeu · giọng riêng</option></select></label><label>Nhạc nền<select id=music><option>ấm áp</option><option>buồn</option><option>căng thẳng</option><option>bí ẩn</option><option>tắt</option></select></label></nav>
+<div class=row><label id=voiceLabel>Giọng cho vai đang chọn<select id=speaker></select></label><button id=listen style="align-self:end">▶ Nghe thử</button></div><audio id=audio controls hidden></audio><p id=hint></p>
+<nav><label><input type=checkbox checked id=subs> Phụ đề tự động</label><label><input type=checkbox id=intro> Mở đầu kéo vali</label></nav><small>1080p phóng lớn từ 720p. Kịch bản và phim được xử lý trên máy tính.</small></details>
+</aside></main>
+<footer><div><span id=status role=status>Đang kết nối…</span><progress id=bar max=100 value=0 hidden></progress></div><button id=go disabled>▶　Dựng phim MP4</button></footer>
+<dialog id=dialog><h2>Kết nối cùng Wi‑Fi</h2><p id=instructions></p><select id=network hidden></select><img id=qr hidden alt="Mã ghép máy"><button id=renew hidden>Tạo mã mới</button> <button id=close>Đóng</button></dialog>
+<script src=/app.js></script></html>

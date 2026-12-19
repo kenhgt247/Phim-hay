@@ -1,4 +1,4 @@
-"""Phim Hay 3.4 — local renderer, one independently resumable clip per beat."""
+"""Phim Hay 4.0 — local renderer, one independently resumable clip per beat."""
 
 import hashlib, json, os, re, shutil, subprocess, sys, threading, traceback, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,7 +11,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.io import wavfile
 from scipy.signal import resample
-import imageio_ffmpeg
+import imageio_ffmpeg, io, importlib.util
+from pairing import Pairing, addresses
+
+pair = Pairing()
+phones = []
 from story import actors, parse, pitches, voices, scenes
 from stage import portrait, project, background
 
@@ -92,13 +96,13 @@ model = lru_cache(1)(model)
 def vie():
     from vieneu import Vieneu
 
-    return Vieneu()
+    return Vieneu(mode="v3turbo")
 
 
 def speak(text, engine, who):
     import wave
 
-    p = CACHE / (key([engine, text, who, "tts34"]) + ".wav")
+    p = CACHE / (key([engine, text, who, "tts40"]) + ".wav")
     if not p.exists():
         tmp = p.with_suffix(".new.wav")
         if engine == "vieneu":
@@ -317,7 +321,7 @@ def render_clip(path, k, text, opts, title, who, scene, motion, listener):
             fx = am_thanh.buoc_chan(0.6)
             sound[i : i + len(fx)] += fx
     else:
-        words = speak(text, opts["voice"], who)
+        words = speak(text, opts["voice"], opts.get("cast", range(4))[who])
         voice = np.pad(words, (2400, 21000 if text.endswith(("…", "...")) else 12000))
         sound = voice
     frames = ceil(len(sound) / 2000)
@@ -471,6 +475,7 @@ def build(opts, report):
                     listener,
                     opts["ratio"],
                     opts["voice"],
+                    opts.get("cast", range(4))[who],
                     opts["subs"],
                     opts["hd"],
                     k,
@@ -574,7 +579,44 @@ class Server(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def allowed(self):
+        return self.server.desktop or pair.valid(self.headers.get("Cookie", ""))
+
+    def end_headers(self):
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        super().end_headers()
+
     def do_GET(self):
+        if self.headers.get("Host") != self.server.addr:
+            return self.send_error(403)
+        if not self.allowed():
+            if self.path == "/":
+                return self.send(
+                    (ROOT / "pair.html").read_bytes(), "text/html; charset=utf-8"
+                )
+            return self.send_error(403)
+        if (
+            self.path.startswith("/qr/")
+            and self.server.desktop
+            and self.path[4:] in phones
+        ):
+            return self.send(pair.issue(self.path[4:]), "image/png")
+        if self.path == "/app.js":
+            return self.send(
+                (ROOT / "app.js").read_bytes(), "text/javascript; charset=utf-8"
+            )
+        if self.path == "/sample":
+            return self.send(
+                (ROOT / "MAU.txt").read_bytes(), "text/plain; charset=utf-8"
+            )
+        if (
+            self.path.startswith("/video/")
+            and not self.server.desktop
+            and self.path != state.get("video")
+        ):
+            return self.send_error(403)
+
         if self.path == "/":
             return self.send(
                 (ROOT / "index.html").read_bytes(), "text/html; charset=utf-8"
@@ -585,7 +627,16 @@ class Server(BaseHTTPRequestHandler):
             from story import poses, motions
 
             return self.send(
-                dict(actor=actors, pose=poses, motion=motions, scene=scenes)
+                dict(
+                    phones=phones if self.server.desktop else [],
+                    desktop=self.server.desktop,
+                    voices=voices,
+                    vie=importlib.util.find_spec("vieneu") is not None,
+                    actor=actors,
+                    pose=poses,
+                    motion=motions,
+                    scene=scenes,
+                )
             )
         if re.fullmatch(r"/scene/([1-9]|1[0-9]|2[0-4])", self.path):
             return self.send(
@@ -629,13 +680,43 @@ class Server(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if (
-            self.path != "/render"
-            or self.headers.get("Origin") != url
+            self.headers.get("Host") != self.server.addr
+            or self.headers.get("Origin") != "http://" + self.server.addr
             or self.headers.get("Content-Type") != "application/json"
         ):
             return self.send_error(403)
         try:
-            data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            length = int(self.headers["Content-Length"])
+            if not 0 < length <= 8_000_000:
+                raise ValueError("Kịch bản vượt quá 8 MB")
+            data = json.loads(self.rfile.read(length))
+            if self.path == "/pair" and not self.server.desktop:
+                token = pair.redeem(data.get("ticket"))
+                if not token:
+                    return self.send_error(403)
+                self.send_response(204)
+                self.send_header(
+                    "Set-Cookie", "ph4=" + token + "; HttpOnly; SameSite=Strict; Path=/"
+                )
+                self.end_headers()
+                return
+            if not self.allowed():
+                return self.send_error(403)
+            if self.path == "/listen":
+                who = data["who"]
+                if who not in range(4) or data["voice"] not in ["piper", "vieneu"]:
+                    raise ValueError("Sai giọng")
+                with lock:
+                    if state["active"]:
+                        raise ValueError("Đợi phim dựng xong để nghe thử")
+                    audio = speak(
+                        "Hôm nay là ngày đầu tiên con xa nhà.", data["voice"], who
+                    )
+                buf = io.BytesIO()
+                wavfile.write(buf, F, np.int16(audio * 32000))
+                return self.send(buf.getvalue(), "audio/wav")
+            if self.path != "/render":
+                return self.send_error(404)
             opts = {
                 k: data[k]
                 for k in ["script", "voice", "ratio", "hd", "music", "intro", "subs"]
@@ -646,6 +727,14 @@ class Server(BaseHTTPRequestHandler):
                 or opts["ratio"] not in ["16:9", "9:16"]
             ):
                 raise ValueError("Tùy chọn không hợp lệ")
+            cast = data.get("cast", [0, 1, 2, 3])
+            if (
+                not isinstance(cast, list)
+                or len(cast) != 4
+                or not all(type(x) == int and 0 <= x <= 3 for x in cast)
+            ):
+                raise ValueError("Sai phân vai")
+            opts["cast"] = cast
             _, beats, warn = parse(opts["script"])
             if warn and not data.get("accept"):
                 return self.send({"warning": warn[:5]})
@@ -671,9 +760,24 @@ class Server(BaseHTTPRequestHandler):
         pass
 
 
+def serve(ip, desktop, port=8764):
+    server = ThreadingHTTPServer((ip, port), Server)
+    server.addr = ip + ":" + str(server.server_port)
+    server.desktop = desktop
+    return server
+
+
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", 8763), Server)
-    url = "http://127.0.0.1:8763"
+    server = serve("127.0.0.1", True)
+    if "--wifi" in sys.argv:
+        for ip in addresses():
+            try:
+                lan = serve(ip, False)
+            except OSError:
+                continue
+            phones.append(lan.addr)
+            threading.Thread(target=lan.serve_forever, daemon=True).start()
+    url = "http://" + server.addr
     print(url, flush=True)
     if "--no-browser" not in sys.argv:
         webbrowser.open(url)
