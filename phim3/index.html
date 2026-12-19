@@ -1,0 +1,46 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phim Hay 3.0 • Chuyện du học</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11161d;color:#f7f5eb;font:15px system-ui,sans-serif}main,header{max-width:1350px;margin:auto;padding:22px 4%}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font-size:20px;font-weight:850;border-bottom:1px solid #ffffff1a}strong{color:#ffbc50}small,p,summary{font-size:14px;color:#b3bfcb;line-height:1.6}main{display:grid;grid-template-columns:1fr 1.2fr;gap:30px}section{min-width:0}h2{margin:10px 0 18px;font-size:21px}button,select,a,textarea{background:#222b37;color:inherit;font:inherit;border:1px solid #3a4554;border-radius:10px;padding:11px;cursor:pointer}textarea{width:100%;min-height:360px;resize:vertical;line-height:1.72;cursor:text;font-size:16px;padding:18px;background:#181f28}button:hover,select:hover{border-color:#ffbc50}button:disabled{opacity:.55}#go,a{font-weight:800;background:#ffc358;color:#21170a;border:none;display:block;text-decoration:none;text-align:center;padding:15px;width:100%}#preview{margin:0 auto;aspect-ratio:16/9;background:url(/b7.png) center/cover;position:relative;overflow:hidden;border-radius:14px}#preview.v{aspect-ratio:9/16;max-height:46vh}#hero{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:92%;aspect-ratio:1;background:url(/nam.png) top left/200% auto}#preview.v #hero{height:60%}video{display:block;width:100%;max-height:55vh;background:black;border-radius:12px}label{display:block;color:#b3bfcb;font-size:14px;flex:1}select{display:block;width:100%;margin-top:5px;color:#fff}nav{margin:17px 0}progress{width:100%;accent-color:#ffbc50;height:10px}details{margin-top:12px}summary{cursor:pointer}input{accent-color:#ffbc50}#status{margin:9px 0}#status.err{color:#ff9993}[hidden]{display:none!important}@media(max-width:830px){main{grid-template-columns:1fr}textarea{min-height:225px}.row,nav{flex-wrap:wrap}header small{font-size:11px}}
+</style>
+<header><div><strong>▶</strong> Phim Hay <strong>3.0</strong></div><small>CHUYỆN DU HỌC　 /　 NAM · B7</small></header>
+<main><section>
+<div class=row><h2>01　Kịch bản</h2><button id=sample>Nạp mẫu</button><button id=clear>Xóa</button></div>
+<textarea id=script spellcheck=false placeholder="Dán lời kể hoặc kịch bản từ ChatGPT vào đây…"></textarea>
+<div class=row><small id=count></small><small>Tự lưu trên máy</small></div>
+<details><summary>Cách viết kịch bản cho Nam</summary>
+<p>Dán đoạn văn tiếng Việt hoặc xuống dòng cho mỗi lời thoại. Dùng TÊN: để đặt tiêu đề cho cảnh đi bộ. Ví dụ</p>
+<p>Nam [kéo vali]<br>Nam (vẫy tay): Xin chào mọi người!<br>Nam (bối rối): Cổng của mình ở đâu nhỉ?<br>Nam (cười): À, ngay sau lưng mình!</p>
+<p>Nam có bốn dáng nói và một dáng đi. Lời kể không ghi tên vẫn do Nam nói. Chọn nhạc và tỷ lệ ở bảng xuất phim. Cảnh khác sẽ dùng nền sân bay B7.</p></details>
+<p>Mỗi lần xuất, phần mềm lưu các đoạn đã dựng. Nếu bị ngắt, mở lại ứng dụng và bấm dựng với cùng cài đặt để tiếp tục.</p>
+</section><section><div class=row><h2>02　Khung hình</h2><small id=badge>Ảnh minh họa</small></div>
+<div id=preview><div id=hero></div></div><video id=movie controls playsinline hidden></video>
+<nav><label>Tỷ lệ<select id=ratio><option value="9:16">Dọc · 9:16</option><option value="16:9">Ngang · 16:9</option></select></label><label>Độ phân giải<select id=quality><option>720p</option><option>1080p</option></select></label></nav>
+<nav><label>Giọng đọc<select id=voice><option value=piper>Nam · bản mẫu</option><option value=vieneu>VieNeu · cài thêm</option></select></label><label>Nhạc nền<select id=music><option>ấm áp</option><option>buồn</option><option>bí ẩn</option><option>căng thẳng</option><option>tắt</option></select></label></nav>
+<nav><label><input type=checkbox id=intro checked> Mở đầu kéo vali</label><label><input type=checkbox id=subs checked> Phụ đề tự động</label></nav>
+<button id=go>▶　Dựng video MP4</button><p role=status id=status></p><progress id=bar max=100 value=0 hidden></progress><a hidden id=save>Tải phim MP4</a>
+<small>Giọng mẫu tải khoảng 61 MB lần đầu. Phim lưu trong thư mục PhimHay3/video của tài khoản máy tính.</small></section></main>
+<script>
+const $=id=>document.getElementById(id),field=$('script'),ids=['script','ratio','quality','voice','music','intro','subs'],example=`TÊN: Ngày đầu đến Đài Loan
+CẢNH: Sân bay B7
+Nam [kéo vali]
+Nam (vẫy tay): Xin chào mọi người!
+Nam: Mình là Nam.
+Nam: Hôm nay là ngày đầu tiên mình đặt chân đến Đài Loan.
+Nam (bối rối): Và cũng là ngày mình phát hiện ra…
+Nam (gãi đầu): Tiếng Trung mình học ở nhà…
+Nam (cười): hình như không giống tiếng Trung bên này!`
+let old=JSON.parse(localStorage.getItem('film3')||'{}'),running=false,shown=''
+field.value=example
+const prop=id=>$(id).type=='checkbox'?'checked':'value'
+for(let id of ids){if(id in old)$(id)[prop(id)]=old[id];$(id).oninput=update}
+function values(){return Object.fromEntries(ids.map(id=>[id,$(id)[prop(id)]]))}
+function update(){localStorage.setItem('film3',JSON.stringify(values()));$('count').textContent=(field.value.match(/\S+/g)||[]).length+' từ';$('preview').className=$('ratio').value=='9:16'?'v':'';if(shown){$('movie').pause();$('movie').hidden=$('save').hidden=true;$('preview').hidden=false;$('badge').textContent='Ảnh minh họa'}}
+update()
+$('sample').onclick=()=>{if(!field.value||confirm('Thay nội dung hiện tại bằng kịch bản mẫu?')){field.value=example;update()}}
+$('clear').onclick=()=>{if(confirm('Xóa nội dung đang soạn?')){field.value='';update();field.focus()}}
+function busy(b){running=b;for(let id of [...ids,'sample','clear','go'])$(id).disabled=b;$('go').textContent=b?'Đang dựng phim…':'▶　Dựng video MP4';$('bar').hidden=!b}
+function statusText(t,e){$('status').textContent=t;$('status').className=e?'err':''}
+async function poll(){try{let s=await(await fetch('/state')).json();busy(s.active);$('bar').value=s.progress;statusText(s.message,s.error);if(s.video&&s.video!==shown){shown=s.video;$('preview').hidden=true;$('movie').hidden=$('save').hidden=false;$('movie').src=$('save').href=s.video;$('save').download='PhimHay-'+s.video.slice(7,15)+'.mp4';$('badge').textContent='Bản xuất gần nhất'}if(s.active)setTimeout(poll,1000)}catch{busy(false);statusText('Mất kết nối. Mở lại Phim Hay và tải lại trang.',true)}}
+async function render(accept=false){busy(true);let d=values();try{let r=await fetch('/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,hd:d.quality=='1080p',accept})});let a=await r.json();if(a.warning){busy(false);if(confirm(a.warning.join('\n')+'\nTiếp tục dựng bằng Nam và B7?'))return render(true);return}if(a.error)throw Error(a.error);shown='';$('movie').pause();$('movie').hidden=$('save').hidden=true;$('preview').hidden=false;poll()}catch(e){busy(false);statusText(e.message,true)}}
+$('go').onclick=()=>render();poll()
+</script></html>
